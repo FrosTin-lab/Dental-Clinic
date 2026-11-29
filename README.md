@@ -24,6 +24,20 @@
 
 **管理端**：全连锁数据看板、周排班模板、一键生成值班表、排班审批（通过后自动改值班表并通知患者）、账号管理、门店/牙椅/项目价格/预约规则、财务与冲正、演示数据重置。
 
+## 界面截图
+
+| 登录 | 患者首页 |
+|---|---|
+| ![登录](docs/screenshots/01-login.png) | ![患者首页](docs/screenshots/02-patient-home.png) |
+
+| 前台今日队列 | 牙医就诊工作台 |
+|---|---|
+| ![前台队列](docs/screenshots/16-front-queue.png) | ![就诊工作台](docs/screenshots/26-doctor-visit.png) |
+
+| 管理者数据看板 |
+|---|
+| ![数据看板](docs/screenshots/29-admin-dashboard.png) |
+
 ## 演示账号
 
 | 角色 | 账号 | 姓名 | 门店 |
@@ -57,10 +71,16 @@ server/               后端（Express + SQLite）
   db/seed.js          演示数据
   tests/              领域规则单测
   public/             附加的网页版（可选，小程序不依赖）
+deploy/               服务器脚本（初始化 / 体检 / 备份 / 更新 / 日志）
 docs/
   03-数据库设计说明.md
   04-接口文档.md
+  screenshots/        界面截图
   体验版二维码.png
+Dockerfile            生产镜像（Node 24 + 依赖）
+docker-compose.yml    生产编排（app + Caddy 自动 HTTPS）
+docker-compose.dev.yml 备案前的 IP 演示编排
+Caddyfile             HTTPS 反向代理配置
 project.config.json   微信开发者工具项目配置（AppID: wx97b963da1b1a8d8f）
 ```
 
@@ -90,6 +110,24 @@ npm run reset      # 重新生成演示数据
 3. 编译后进入登录页，点「一键体验」四个角色任一卡片，或输入演示账号
 
 接口地址在 `miniprogram/config/index.js`：本地默认 `http://127.0.0.1:3000`；也可在登录页点「服务设置」临时修改。
+
+## 部署（Docker）
+
+后端已容器化，一条命令拉起「应用 + Caddy 自动 HTTPS」：
+
+```bash
+cp .env.example .env       # 填 DOMAIN（API 域名）和 JWT_SECRET（openssl rand -hex 32）
+docker compose up -d --build
+docker compose ps
+curl https://你的API域名/api/health
+```
+
+- `Dockerfile`：基于 `node:24-slim`，`npm ci --omit=dev` 装依赖，构建时走 npmmirror
+- `docker-compose.yml`：`app`（内部 3000）+ `caddy`（80/443，自动申请 Let's Encrypt 证书）
+- `docker-compose.dev.yml`：域名备案前用「公网 IP + 端口」演示的编排
+- `deploy/` 脚本：`setup-server.sh`（初始化服务器）、`check.sh`（部署体检）、`backup.sh`（SQLite 热备 + uploads 打包）、`update.sh`（拉代码重建）、`check-demo.sh`（演示前自检）、`tail-requests.sh`（实时查看接口调用）
+
+数据持久化在宿主机 `server/data` 与 `server/uploads`，容器重建不丢数据。
 
 ## 文档
 

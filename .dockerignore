@@ -1,0 +1,15 @@
+node_modules
+server/node_modules
+server/data
+server/uploads
+server/.env
+docs
+miniprogram
+*.docx
+.git
+.gitignore
+README.md
+deploy
+scripts
+project.config.json
+project.private.config.json
