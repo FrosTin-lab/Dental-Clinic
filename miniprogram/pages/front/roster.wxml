@@ -1,0 +1,122 @@
+<view class="page roster-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">值班表</view>
+        <view class="hero-sub">
+          {{subtitle}}
+          <text wx:if="{{activeTab === 'week' && weekRangeText}}"> · {{weekRangeText}}</text>
+        </view>
+      </view>
+      <view class="hero-action" bindtap="refresh">
+        <view class="ico ico-swap ico-xs"></view>
+        <text>刷新</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="roster-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{activeTab === item.key ? 'tab-active' : ''}}"
+        data-tab="{{item.key}}"
+        bindtap="onTabTap"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view class="notice notice-gray">{{readonlyHint}}</view>
+
+    <view wx:if="{{loading}}" class="panel loading-card mt20">
+      <text class="muted">正在加载排班...</text>
+    </view>
+
+    <block wx:elif="{{activeTab === 'today'}}">
+      <view wx:if="{{todayShifts.length}}" class="section">
+        <view class="section-head">
+          <view class="section-title">{{todayText}}</view>
+          <view class="tag tag-teal">今天</view>
+        </view>
+        <view class="panel">
+          <view wx:for="{{todayShifts}}" wx:key="id" class="row-item">
+            <view class="avatar avatar-sm">{{item.initial}}</view>
+            <view class="row-main">
+              <view class="row-title">
+                {{item.doctorName}}
+                <text wx:if="{{item.doctorTitle}}" class="shift-title">{{item.doctorTitle}}</text>
+              </view>
+              <view class="row-sub">{{item.metaText}}</view>
+              <view wx:if="{{item.note}}" class="row-sub">备注：{{item.note}}</view>
+            </view>
+            <view class="row-side">
+              <status-tag value="{{item.status}}" kind="shift"></status-tag>
+              <view class="shift-count">{{item.appointmentText}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+      <empty-state wx:else text="今天没有值班安排" hint="可切换到「本周」查看，或联系管理者调整排班"></empty-state>
+    </block>
+
+    <block wx:elif="{{activeTab === 'week'}}">
+      <block wx:if="{{weekGroups.length}}">
+        <view wx:for="{{weekGroups}}" wx:key="key" class="section">
+          <view class="section-head">
+            <view class="section-title">{{item.dateText}}</view>
+            <view wx:if="{{item.isToday}}" class="tag tag-teal">今天</view>
+            <view wx:else class="t-sm muted">{{item.weekday}} · {{item.items.length}} 个班次</view>
+          </view>
+          <view class="panel">
+            <view wx:for="{{item.items}}" wx:for-item="row" wx:key="id" class="row-item">
+              <view class="avatar avatar-sm">{{row.initial}}</view>
+              <view class="row-main">
+                <view class="row-title">
+                  {{row.doctorName}}
+                  <text wx:if="{{row.doctorTitle}}" class="shift-title">{{row.doctorTitle}}</text>
+                </view>
+                <view class="row-sub">{{row.metaText}}</view>
+                <view wx:if="{{row.note}}" class="row-sub">备注：{{row.note}}</view>
+              </view>
+              <view class="row-side">
+                <status-tag value="{{row.status}}" kind="shift"></status-tag>
+                <view class="shift-count">{{row.appointmentText}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+      <empty-state wx:else text="本周还没有排班" hint="管理者生成排班后会自动出现在这里"></empty-state>
+    </block>
+
+    <block wx:else>
+      <block wx:if="{{templateGroups.length}}">
+        <view wx:for="{{templateGroups}}" wx:key="key" class="section">
+          <view class="section-head">
+            <view class="section-title">{{item.title}}</view>
+            <view class="t-sm muted">{{item.items.length}} 个时段</view>
+          </view>
+          <view class="panel">
+            <view wx:for="{{item.items}}" wx:for-item="row" wx:key="id" class="row-item">
+              <view class="avatar avatar-sm">{{row.initial}}</view>
+              <view class="row-main">
+                <view class="row-title">
+                  {{row.doctorName}}
+                  <text wx:if="{{row.doctorTitle}}" class="shift-title">{{row.doctorTitle}}</text>
+                </view>
+                <view class="row-sub">{{row.metaText}}</view>
+                <view class="row-sub">{{row.slotText}} · {{row.effectiveText}}</view>
+              </view>
+              <view class="row-side">
+                <view class="tag tag-{{row.statusTone}}">{{row.statusLabel}}</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+      <empty-state wx:else text="还没有排班模板" hint="排班模板由管理者维护，如有疑问请联系管理者"></empty-state>
+    </block>
+  </view>
+</view>

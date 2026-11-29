@@ -1,0 +1,28 @@
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14rpx; }
+.photo-item { position: relative; width: 100%; padding-top: 100%; border-radius: 12rpx; overflow: hidden; background: #f2f4f7; }
+.photo-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.photo-del {
+  position: absolute;
+  right: 8rpx;
+  top: 8rpx;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: rgba(16, 24, 40, 0.6);
+  color: #fff;
+  text-align: center;
+  line-height: 38rpx;
+  font-size: 26rpx;
+}
+.photo-add {
+  border: 2rpx dashed #d0d5dd;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 200rpx;
+  background: #fafbfc;
+}
+.photo-plus { font-size: 44rpx; line-height: 1; color: #98a2b3; font-weight: 300; }
+.photo-hint { font-size: 21rpx; margin-top: 8rpx; color: #98a2b3; }

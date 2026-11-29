@@ -1,0 +1,64 @@
+<view class="page record-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">病历与检查报告</view>
+        <view class="hero-sub">{{noteText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="record-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{item.key === activeTab ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container record-body">
+    <view wx:if="{{loading}}" class="panel loading-block">
+      <text class="muted">{{activeTab === 'report' ? '正在加载检查报告…' : '正在加载病历记录…'}}</text>
+    </view>
+
+    <block wx:elif="{{list.length}}">
+      <view class="panel">
+        <view
+          wx:for="{{list}}"
+          wx:key="id"
+          class="row-item"
+          data-id="{{item.id}}"
+          bindtap="openDetail"
+        >
+          <view class="row-date">
+            <view class="row-date-text num">{{item.dateText}}</view>
+            <view class="row-week">{{item.weekdayText}}</view>
+          </view>
+          <view class="row-main">
+            <view class="row-title ellipsis">{{item.titleText}}</view>
+            <view class="row-sub ellipsis">{{item.doctorLine}}</view>
+            <view wx:if="{{item.summaryText}}" class="row-summary ellipsis">{{item.summaryText}}</view>
+            <view wx:if="{{item.photosText || item.examTag || item.billStatusText || item.planText}}" class="row-tags">
+              <text wx:if="{{item.photosText}}" class="tag tag-teal">{{item.photosText}}</text>
+              <text wx:if="{{item.examTag}}" class="tag tag-blue">{{item.examTag}}</text>
+              <text wx:if="{{item.billStatusText}}" class="tag tag-gray">{{item.billStatusText}}</text>
+              <text wx:if="{{item.planText}}" class="tag tag-purple">{{item.planText}}</text>
+            </view>
+          </view>
+          <view class="row-side">
+            <status-tag value="{{item.status}}" kind="visit"></status-tag>
+            <view class="row-no num">#{{item.id}}</view>
+          </view>
+          <view class="chev"></view>
+        </view>
+      </view>
+      <view class="loading-more">{{hasMore ? '上拉加载更多' : '没有更多记录了'}}</view>
+    </block>
+
+    <empty-state wx:else text="{{emptyText}}" hint="{{emptyHint}}"></empty-state>
+  </view>
+</view>

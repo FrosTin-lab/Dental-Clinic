@@ -1,0 +1,176 @@
+<view class="page plan-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="card loading-card center"><text class="muted">正在加载治疗方案…</text></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="container">
+    <view class="card">
+      <empty-state text="{{loadError}}" hint="请从患者档案或方案详情重新进入"></empty-state>
+      <button class="btn btn-soft btn-block" bindtap="goBack">返回</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-name">{{planId ? '编辑治疗方案' : '创建治疗方案'}}</view>
+          <view class="hero-sub">{{planId ? '修改草稿内容后保存，或提交给患者确认' : '制定分次治疗计划，保存草稿后可提交患者确认'}}</view>
+        </view>
+        <view wx:if="{{planNo}}" class="tag tag-gray">{{planNo}}</view>
+      </view>
+    </view>
+
+    <view class="container plan-body">
+      <view wx:if="{{readOnly}}" class="notice notice-gray">
+        <text>{{statusNotice}}当前状态：{{statusLabel}}</text>
+      </view>
+
+      <view class="card mt20">
+        <view class="row gap16">
+          <view class="avatar">{{patientInitial}}</view>
+          <view class="flex1">
+            <view class="row gap8 wrap">
+              <text class="plan-patient-name">{{patientName}}</text>
+              <view class="tag tag-gray">患者已锁定</view>
+            </view>
+            <view class="t-sm muted mt8">{{patientMetaText}}</view>
+          </view>
+        </view>
+        <view wx:if="{{hasAllergy}}" class="notice notice-red mt16 allergy-row">
+          <view class="ico ico-warning ico-xs"></view>
+          <text>过敏史：{{patientAllergy}}</text>
+        </view>
+      </view>
+
+      <view class="form mt20">
+        <view class="field field-line">
+          <view class="field-label">方案名称<text class="required">*</text></view>
+          <input
+            class="field-input"
+            value="{{title}}"
+            placeholder="例如：左上后牙根管治疗 + 全瓷冠修复"
+            placeholder-class="input-placeholder"
+            maxlength="60"
+            disabled="{{readOnly}}"
+            bindinput="onTitleInput"
+          />
+        </view>
+      </view>
+
+      <view class="card mt20">
+        <view class="card-head">
+          <view class="card-title">治疗方案明细</view>
+          <view class="t-xs muted">{{rows.length}} 项 · {{stepCount}} 个步骤</view>
+        </view>
+        <view wx:for="{{rows}}" wx:key="key" class="plan-item">
+          <view class="plan-item-head">
+            <view class="row gap8">
+              <text class="plan-item-no">项目 {{index + 1}}</text>
+              <view wx:if="{{item.isHighRisk}}" class="tag tag-red">高风险</view>
+            </view>
+            <view wx:if="{{!readOnly && rows.length > 1}}" class="plan-item-del" data-index="{{index}}" bindtap="removeRow">删除</view>
+          </view>
+          <picker
+            mode="selector"
+            range="{{serviceLabels}}"
+            value="{{item.serviceIndex}}"
+            data-index="{{index}}"
+            bindchange="onServiceChange"
+            disabled="{{readOnly}}"
+          >
+            <view class="field field-line">
+              <view class="field-label">诊疗项目<text class="required">*</text></view>
+              <view class="service-pick">
+                <view class="picker-value ellipsis {{item.serviceName ? '' : 'input-placeholder'}}">{{item.serviceName || '请选择项目'}}</view>
+                <view wx:if="{{item.serviceName}}" class="plan-unit-price">{{item.unitPriceText}} / 次{{item.isHighRisk ? ' · 高风险项目' : ''}}</view>
+              </view>
+              <view wx:if="{{!readOnly}}" class="chev chev-down"></view>
+            </view>
+          </picker>
+          <picker
+            mode="selector"
+            range="{{toothOptions}}"
+            value="{{item.toothIndex}}"
+            data-index="{{index}}"
+            bindchange="onToothChange"
+            disabled="{{readOnly}}"
+          >
+            <view class="field field-line">
+              <view class="field-label">牙位</view>
+              <view class="picker-value">{{item.toothLabel}}</view>
+              <view wx:if="{{!readOnly}}" class="chev chev-down"></view>
+            </view>
+          </picker>
+          <picker
+            mode="selector"
+            range="{{stepOptions}}"
+            value="{{item.stepIndex}}"
+            data-index="{{index}}"
+            bindchange="onStepChange"
+            disabled="{{readOnly}}"
+          >
+            <view class="field field-line">
+              <view class="field-label">分次步骤</view>
+              <view class="picker-value">{{item.stepLabel}}</view>
+              <view wx:if="{{!readOnly}}" class="chev chev-down"></view>
+            </view>
+          </picker>
+          <view class="field field-line">
+            <view class="field-label">数量</view>
+            <view class="qty-box">
+              <view wx:if="{{!readOnly}}" class="qty-btn" data-index="{{index}}" data-delta="-1" bindtap="onQtyChange">−</view>
+              <view class="qty-num">{{item.quantity}}</view>
+              <view wx:if="{{!readOnly}}" class="qty-btn" data-index="{{index}}" data-delta="1" bindtap="onQtyChange">+</view>
+            </view>
+          </view>
+          <view class="field field-line">
+            <view class="field-label">距上一步间隔</view>
+            <view class="interval-box">
+              <input
+                class="interval-input"
+                type="number"
+                value="{{item.intervalDays}}"
+                data-index="{{index}}"
+                disabled="{{readOnly}}"
+                bindinput="onIntervalInput"
+              />
+              <text class="t-sm muted">天</text>
+            </view>
+          </view>
+          <view class="plan-item-foot">
+            <text class="t-xs muted">小计</text>
+            <text class="price">{{item.amountText}}</text>
+          </view>
+        </view>
+        <button wx:if="{{!readOnly}}" class="btn btn-soft btn-block mt16" bindtap="addRow"><view class="ico ico-plus ico-sm ico-brand"></view>添加治疗项目</button>
+        <view wx:else class="t-xs muted mt16">已提交的方案不能修改明细，如需调整请联系管理者终止后重新创建。</view>
+      </view>
+
+      <view class="card mt20 plan-total">
+        <view class="between">
+          <view class="flex1">
+            <view class="t-sm muted">方案总额</view>
+            <view class="t-xs muted mt8">共 {{rows.length}} 个项目 · {{stepCount}} 个分次步骤</view>
+          </view>
+          <text class="price price-lg">{{totalText}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{highRiskText}}" class="notice notice-red mt16">{{highRiskText}}</view>
+      <view wx:if="{{saved && !readOnly}}" class="notice notice-teal mt16">草稿已保存，可点击下方「提交患者确认」通知患者查看。</view>
+      <view wx:if="{{!readOnly}}" class="notice notice-gray mt16">保存草稿时患者不可见；提交后患者需在患者端确认方案{{highRiskCount ? '，高风险项目需先勾选知情同意' : ''}}。</view>
+
+      <view wx:if="{{readOnly}}" class="mt20">
+        <button class="btn btn-soft btn-block" bindtap="openPlanDetail">查看方案详情</button>
+      </view>
+      <view wx:if="{{!readOnly}}" class="bottom-placeholder"></view>
+      <view wx:else class="safe-bottom"></view>
+    </view>
+
+    <view wx:if="{{!readOnly}}" class="bottom-bar">
+      <button class="btn btn-ghost flex1" loading="{{saving}}" disabled="{{saving || submitting}}" bindtap="saveDraft">保存草稿</button>
+      <button class="btn btn-primary flex1" loading="{{submitting}}" disabled="{{saving || submitting}}" bindtap="submitToPatient">提交患者确认</button>
+    </view>
+  </block>
+</view>

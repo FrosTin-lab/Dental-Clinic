@@ -1,0 +1,135 @@
+<view class="page record-detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="card loading-block"><text class="muted">正在加载病历详情…</text></view>
+  </view>
+
+  <block wx:elif="{{visit}}">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-eyebrow">病历记录 · 编号 #<text class="num">{{visit.id}}</text></view>
+          <view class="hero-name num">{{visit.dateText}}</view>
+          <view class="hero-sub">{{visit.weekdayText}} · {{visit.doctorName}} · {{visit.storeName}}</view>
+        </view>
+        <status-tag value="{{visit.status}}" kind="visit"></status-tag>
+      </view>
+      <view class="record-patient">
+        <view class="ico ico-user ico-xs"></view>
+        <text class="record-patient-name">{{visit.patientName}}</text>
+        <text wx:if="{{visit.genderText || visit.ageText}}" class="record-patient-meta">{{visit.genderText}}{{visit.genderText && visit.ageText ? ' · ' : ''}}{{visit.ageText}}</text>
+      </view>
+      <view wx:if="{{visit.allergyText !== '无特殊过敏'}}" class="notice notice-red mt16">
+        <view class="ico ico-warning ico-xs"></view>
+        <text>过敏史：{{visit.allergyText}}</text>
+      </view>
+    </view>
+
+    <view class="container record-detail-body">
+      <section-card title="病历内容">
+        <view class="content-block">
+          <view class="content-label">主诉</view>
+          <view class="content-value">{{visit.chiefComplaintText}}</view>
+        </view>
+        <view class="content-block">
+          <view class="content-label">检查结果</view>
+          <view class="content-value">{{visit.examResultText}}</view>
+        </view>
+        <view class="content-block">
+          <view class="content-label">诊断</view>
+          <view class="content-value content-strong">{{visit.diagnosisText}}</view>
+        </view>
+        <view class="content-block content-block-last">
+          <view class="content-label">医嘱</view>
+          <view class="content-value">{{visit.adviceText}}</view>
+        </view>
+        <view wx:if="{{visit.planStepText}}" class="content-plan-step">
+          <view class="ico ico-shield ico-xs"></view>
+          <text>本次为治疗方案{{visit.planStepText}}</text>
+        </view>
+      </section-card>
+
+      <section-card title="牙位图">
+        <tooth-chart wx:if="{{toothExams.length}}" value="{{toothExams}}" editable="{{false}}"></tooth-chart>
+        <view wx:else class="empty-inline">本次就诊未标注牙位</view>
+      </section-card>
+
+      <section-card title="治疗明细">
+        <block wx:if="{{items.length}}">
+          <view wx:for="{{items}}" wx:key="id" class="item-row">
+            <view class="flex1">
+              <view class="item-name">{{item.name}}</view>
+              <view class="item-sub">{{item.toothText}} · 数量 {{item.quantity}} · 单价 {{item.unitPriceText}}</view>
+            </view>
+            <text class="price item-price">{{item.amountText}}</text>
+          </view>
+          <view class="item-total">
+            <text class="item-total-label">项目合计</text>
+            <text class="price price-lg">{{itemsTotalText}}</text>
+          </view>
+        </block>
+        <view wx:else class="empty-inline">本次就诊没有治疗项目</view>
+      </section-card>
+
+      <section-card title="检查照片">
+        <view wx:if="{{photos.length}}" class="photo-grid">
+          <image
+            wx:for="{{photos}}"
+            wx:key="*this"
+            class="record-photo"
+            src="{{item}}"
+            mode="aspectFill"
+            data-index="{{index}}"
+            bindtap="previewPhoto"
+          ></image>
+        </view>
+        <view wx:else class="empty-inline">本次就诊未上传检查照片</view>
+      </section-card>
+
+      <section-card title="关联信息">
+        <view class="detail-row detail-row-link" bindtap="openPlan">
+          <text class="detail-label">关联方案</text>
+          <view class="detail-value-wrap">
+            <text wx:if="{{plan}}" class="detail-link ellipsis">{{plan.title}}（{{plan.statusLabel}}）</text>
+            <text wx:else class="detail-value muted">{{planMissingText}}</text>
+            <view wx:if="{{plan}}" class="chev chev-brand"></view>
+          </view>
+        </view>
+        <view wx:if="{{plan}}" class="plan-mini">
+          <view class="plan-mini-item">
+            <text class="plan-mini-label">方案总额</text>
+            <text class="price">{{plan.totalText}}</text>
+          </view>
+          <view class="plan-mini-item">
+            <text class="plan-mini-label">已收金额</text>
+            <text class="price price-success">{{plan.paidText}}</text>
+          </view>
+        </view>
+        <view class="detail-row detail-row-link" bindtap="openBill">
+          <text class="detail-label">收费单状态</text>
+          <view class="detail-value-wrap">
+            <text class="detail-value {{billId ? 'detail-link' : 'muted'}}">{{billStatusText}}</text>
+            <view wx:if="{{billId}}" class="chev chev-brand"></view>
+          </view>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">接诊牙医</text>
+          <text class="detail-value">{{visit.doctorName}}</text>
+        </view>
+        <view class="detail-row detail-row-last">
+          <text class="detail-label">就诊门店</text>
+          <text class="detail-value">{{visit.storeName}}</text>
+        </view>
+      </section-card>
+
+      <view wx:if="{{isPatient}}" class="notice notice-teal mt20">
+        <view class="ico ico-lock ico-xs"></view>
+        <text>病历为只读档案，如需补充或更正信息，请联系接诊牙医或前台。</text>
+      </view>
+      <view wx:if="{{canOpenWorkspace}}" class="bottom-placeholder"></view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{canOpenWorkspace && !loading}}" class="bottom-bar">
+  <button class="btn btn-primary btn-block" bindtap="openWorkspace">进入就诊工作台完善病历</button>
+</view>

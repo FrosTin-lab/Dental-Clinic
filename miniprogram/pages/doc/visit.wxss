@@ -1,0 +1,119 @@
+.visit-page { padding-bottom: 0; }
+.visit-body { padding-top: 28rpx; }
+.loading-card { padding: 80rpx 0; }
+
+/* ===== 患者页头 ===== */
+.visit-name { font-size: 40rpx; line-height: 1.3; }
+.allergy-row { display: flex; align-items: center; gap: 10rpx; }
+
+/* ===== 病历内容 ===== */
+.visit-body .field-textarea { width: 100%; }
+.visit-body > .section:first-child { margin-top: 0; }
+.visit-body > .notice + .section { margin-top: 20rpx; }
+
+/* ===== 牙位检查 ===== */
+.tooth-exam-list { margin-top: 20rpx; border-top: 2rpx solid #f0f2f5; }
+.tooth-exam-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.tooth-exam-item:last-child { border-bottom: none; }
+.tooth-exam-code {
+  width: 64rpx;
+  height: 52rpx;
+  border-radius: 10rpx;
+  background: #e8f1ee;
+  color: #0b5549;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.tooth-exam-result { font-size: 26rpx; font-weight: 500; color: #0f172a; }
+.tooth-exam-edit { font-size: 22rpx; color: #0f6b5c; flex-shrink: 0; }
+.tooth-exam-count { font-size: 22rpx; color: #98a2b3; margin-left: 16rpx; flex-shrink: 0; }
+
+/* ===== 治疗项目 ===== */
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.item-name { font-size: 28rpx; font-weight: 500; color: #0f172a; }
+.item-sub { font-size: 22rpx; color: #98a2b3; margin-top: 4rpx; }
+.item-amount { flex-shrink: 0; }
+.item-del { flex-shrink: 0; font-size: 22rpx; color: #98a2b3; padding: 10rpx 8rpx; }
+.item-del:active { color: #b42318; }
+.item-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 4rpx;
+}
+
+/* ===== 关联方案 ===== */
+.plan-link-title { flex: 1; min-width: 0; font-size: 28rpx; font-weight: 500; color: #0f172a; }
+
+/* ===== 历史就诊 ===== */
+.loading-inline { padding: 40rpx 0; }
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.history-row:last-child { border-bottom: none; }
+.history-row:active { opacity: 0.65; }
+.history-date {
+  width: 170rpx;
+  font-size: 24rpx;
+  color: #667085;
+  flex-shrink: 0;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.history-title { font-size: 26rpx; font-weight: 500; color: #0f172a; }
+.history-link { font-size: 22rpx; color: #0f6b5c; flex-shrink: 0; }
+
+/* ===== 底部操作条 ===== */
+.visit-action { flex: 0 0 190rpx; font-size: 26rpx; padding: 0 12rpx; }
+
+/* ===== 添加项目弹层 ===== */
+.modal-card { position: relative; }
+.modal-card .field.field-line { border-bottom: 2rpx solid #f0f2f5; }
+.qty-box { display: flex; align-items: center; justify-content: flex-end; gap: 6rpx; flex: 1; }
+.qty-btn {
+  width: 60rpx;
+  height: 56rpx;
+  border-radius: 10rpx;
+  background: #f2f4f7;
+  color: #344054;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qty-btn:active { background: #e8f1ee; color: #0b5549; }
+.qty-num {
+  min-width: 64rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0f172a;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.sheet-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20rpx 0 4rpx;
+}

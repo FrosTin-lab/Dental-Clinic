@@ -1,0 +1,220 @@
+<view class="page dash-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">数据看板</view>
+        <view class="hero-sub">{{dateRangeText}}{{storeName ? ' · ' + storeName : ''}}</view>
+      </view>
+      <view class="dash-today">
+        <view class="dash-today-num num">{{todayAppointments}}</view>
+        <view class="dash-today-label">今日预约</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="dash-filter">
+    <view class="filter-row">
+      <view
+        wx:for="{{rangeOptions}}"
+        wx:key="value"
+        class="filter-item {{days === item.value ? 'active' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="pickRange"
+      >{{item.label}}</view>
+    </view>
+    <scroll-view class="store-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="store-scroll-inner">
+        <view
+          wx:for="{{stores}}"
+          wx:key="id"
+          class="filter-item store-chip {{storeId === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="pickStore"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="container">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在汇总经营数据…</text>
+    </view>
+
+    <block wx:else>
+      <view class="stat-grid">
+        <stat-card
+          wx:for="{{statCards}}"
+          wx:key="label"
+          label="{{item.label}}"
+          value="{{item.value}}"
+          unit="{{item.unit}}"
+          tone="{{item.tone}}"
+          hint="{{item.hint}}"
+        />
+      </view>
+
+      <view
+        wx:for="{{alerts}}"
+        wx:key="key"
+        class="notice notice-row mt20 {{item.tone === 'red' ? 'notice-red' : ''}}"
+        data-url="{{item.url}}"
+        bindtap="nav"
+      >
+        <view class="ico ico-{{item.icon}} ico-sm"></view>
+        <text class="flex1">{{item.text}}</text>
+        <view class="chev"></view>
+      </view>
+
+      <view class="card mt24">
+        <view class="card-head">
+          <view class="card-title">经营趋势</view>
+          <view class="row gap8">
+            <view
+              wx:for="{{trendModes}}"
+              wx:key="key"
+              class="filter-item trend-tab {{trendMode === item.key ? 'active' : ''}}"
+              data-mode="{{item.key}}"
+              bindtap="switchTrend"
+            >{{item.label}}</view>
+          </view>
+        </view>
+        <scroll-view class="trend-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+          <view class="trend-bars cols-{{days}}">
+            <view wx:for="{{trendBars}}" wx:key="date" class="trend-col">
+              <view wx:if="{{item.valueText}}" class="trend-value num">{{item.valueText}}</view>
+              <view class="trend-track">
+                <view class="trend-bar" style="height: {{item.height}}%;"></view>
+              </view>
+              <view class="trend-label num">{{item.label}}</view>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:if="{{!trendBars.length}}" class="panel-empty">所选范围内暂无趋势数据</view>
+        <view class="trend-foot">
+          <text>{{modeLabel}} · 按日汇总</text>
+          <text>共 {{trendBars.length}} 天</text>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">门店对比</view>
+          <text class="t-xs muted">{{storeRows.length}} 家营业门店</text>
+        </view>
+        <view class="panel">
+          <block wx:if="{{storeRows.length}}">
+            <view wx:for="{{storeRows}}" wx:key="storeId" class="data-row">
+              <view class="flex1">
+                <view class="line-between">
+                  <text class="data-title">{{item.storeName}}</text>
+                  <text class="price data-amount">{{item.revenueText}}</text>
+                </view>
+                <view class="compare-track">
+                  <view class="compare-bar" style="width: {{item.width}}%;"></view>
+                </view>
+                <view class="compare-meta">
+                  <text>预约 {{item.appointments}}</text>
+                  <text>接诊 {{item.visits}}</text>
+                </view>
+              </view>
+            </view>
+          </block>
+          <empty-state wx:else text="所选门店暂无经营数据" hint="换个时间范围或门店试试"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">医生业绩排行</view>
+          <text class="t-xs muted">按营收排序</text>
+        </view>
+        <view class="panel">
+          <block wx:if="{{doctorRows.length}}">
+            <view wx:for="{{doctorRows}}" wx:key="doctorId" class="data-row rank-row">
+              <view class="rank-no num {{index < 3 ? 'rank-no-top' : ''}}">{{item.rank}}</view>
+              <view class="rank-main">
+                <view class="line-between">
+                  <view class="rank-name">
+                    {{item.doctorName}}
+                    <text wx:if="{{item.doctorTitle}}" class="rank-title">{{item.doctorTitle}}</text>
+                  </view>
+                  <text class="price data-amount">{{item.revenueText}}</text>
+                </view>
+                <view class="rank-sub">{{item.storeName}} · 预约 {{item.appointments}} · 接诊 {{item.visits}}</view>
+                <view class="compare-track">
+                  <view class="compare-bar" style="width: {{item.width}}%;"></view>
+                </view>
+              </view>
+            </view>
+          </block>
+          <empty-state wx:else text="暂无医生业绩数据" hint="有已结算收费后自动统计"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">诊疗项目排行</view>
+          <text class="t-xs muted">按营收金额</text>
+        </view>
+        <view class="panel">
+          <block wx:if="{{serviceRows.length}}">
+            <view wx:for="{{serviceRows}}" wx:key="name" class="data-row">
+              <view class="flex1">
+                <view class="service-line">
+                  <text class="service-rank num">{{item.rank}}</text>
+                  <text class="service-name ellipsis">{{item.name}}</text>
+                  <text class="t-xs muted service-count">{{item.quantity}} 次</text>
+                  <text class="price data-amount">{{item.amountText}}</text>
+                </view>
+                <view class="compare-track">
+                  <view class="compare-bar" style="width: {{item.width}}%;"></view>
+                </view>
+              </view>
+            </view>
+          </block>
+          <empty-state wx:else text="暂无项目收入数据" hint="完成收费后即可看到项目排行"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">管理入口</view>
+        </view>
+        <view class="panel">
+          <view class="row-item" data-url="/pages/admin/requests" bindtap="nav">
+            <view class="menu-icon"><view class="ico ico-clipboard-check"></view></view>
+            <view class="row-main">
+              <view class="row-title">排班审批</view>
+              <view class="row-sub">请假 / 调班 / 新增班次申请</view>
+            </view>
+            <view class="chev"></view>
+          </view>
+          <view class="row-item" data-url="/pages/admin/finance" bindtap="nav">
+            <view class="menu-icon"><view class="ico ico-wallet"></view></view>
+            <view class="row-main">
+              <view class="row-title">财务日结</view>
+              <view class="row-sub">收款汇总与收费单据</view>
+            </view>
+            <view class="chev"></view>
+          </view>
+          <view class="row-item" data-url="/pages/admin/roster" bindtap="nav">
+            <view class="menu-icon"><view class="ico ico-calendar"></view></view>
+            <view class="row-main">
+              <view class="row-title">值班表</view>
+              <view class="row-sub">门诊排班与停诊管理</view>
+            </view>
+            <view class="chev"></view>
+          </view>
+          <view class="row-item" data-url="/pages/admin/settings" bindtap="nav">
+            <view class="menu-icon"><view class="ico ico-sliders"></view></view>
+            <view class="row-main">
+              <view class="row-title">基础配置</view>
+              <view class="row-sub">门店 / 项目 / 牙椅 / 预约规则</view>
+            </view>
+            <view class="chev"></view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

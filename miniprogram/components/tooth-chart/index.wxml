@@ -1,0 +1,21 @@
+<view class="tooth-wrap">
+  <view wx:for="{{quadrants}}" wx:key="key" class="tooth-quadrant">
+    <view class="tooth-quadrant-label">{{item.label}}</view>
+    <view class="tooth-grid">
+      <view
+        wx:for="{{item.items}}"
+        wx:for-item="tooth"
+        wx:key="tooth"
+        class="tooth {{tooth.tone}}"
+        data-tooth="{{tooth.tooth}}"
+        bindtap="onTap"
+      >{{tooth.tooth}}</view>
+    </view>
+  </view>
+</view>
+<view wx:if="{{legend.length}}" class="tooth-legend">
+  <view wx:for="{{legend}}" wx:key="tooth" class="tooth-legend-item">
+    <text class="tooth-legend-code">{{item.tooth}}</text>
+    <text class="tooth-legend-result">{{item.result}}</text>
+  </view>
+</view>

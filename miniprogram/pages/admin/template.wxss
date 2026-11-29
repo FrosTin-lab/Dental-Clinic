@@ -1,0 +1,111 @@
+/* 排班模板：白底页头 + 门店卡片 + 周表格 + 底部弹层表单 */
+.template-page { padding-bottom: 60rpx; }
+
+.hero-actions { margin-top: 24rpx; }
+.hero-actions .btn { flex: 1; }
+.hero-meta { margin-top: 18rpx; }
+
+.template-body { margin-top: 24rpx; }
+.loading-card { padding: 60rpx; text-align: center; }
+
+/* 门店卡片 */
+.store-card { margin-top: 20rpx; }
+.store-card .card-head { margin-bottom: 16rpx; }
+
+/* 牙医区块 */
+.doctor-block {
+  border-top: 2rpx solid #f0f2f5;
+  padding-top: 22rpx;
+  margin-top: 22rpx;
+}
+.doctor-block:first-of-type {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0;
+}
+.doctor-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-bottom: 14rpx;
+}
+.doctor-name { display: flex; align-items: baseline; gap: 10rpx; min-width: 0; }
+
+/* 周出诊表格 */
+.week-table {
+  border: 2rpx solid #e9ebef;
+  border-radius: 14rpx;
+  overflow: hidden;
+}
+.week-row { display: flex; border-bottom: 2rpx solid #f0f2f5; }
+.week-row:last-child { border-bottom: none; }
+.week-head { background: #f8faf9; }
+.week-cell {
+  flex: 1;
+  padding: 12rpx 8rpx;
+  text-align: center;
+  min-width: 0;
+}
+.week-day {
+  flex: 0 0 108rpx;
+  font-size: 23rpx;
+  color: #667085;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.week-head .week-cell { font-size: 21rpx; color: #98a2b3; }
+
+/* 已排时段 */
+.slot-cell {
+  background: #f2f7f5;
+  border: 2rpx solid #dcebe7;
+  border-radius: 10rpx;
+  padding: 10rpx 6rpx;
+}
+.slot-cell:active { background: #e8f1ee; }
+.slot-time {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #0b5549;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+  white-space: nowrap;
+}
+.slot-meta { font-size: 19rpx; color: #667085; margin-top: 2rpx; }
+
+/* 空时段 */
+.slot-add {
+  border: 2rpx dashed #d0d5dd;
+  border-radius: 10rpx;
+  padding: 14rpx 4rpx;
+  font-size: 21rpx;
+  color: #98a2b3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+}
+.slot-add:active { background: #f8faf9; }
+.slot-add .ico { opacity: 0.55; }
+
+/* 弹层 */
+.modal-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.modal-sheet .modal-title { padding-right: 60rpx; margin-bottom: 20rpx; }
+.modal-body { height: 56vh; }
+
+/* 选择器值 */
+.picker-box {
+  flex: 1;
+  min-height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10rpx;
+  font-size: 28rpx;
+  color: #0f172a;
+}

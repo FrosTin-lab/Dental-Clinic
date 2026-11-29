@@ -1,0 +1,58 @@
+<view class="page appt-page">
+  <view class="appt-filter">
+    <view wx:if="{{isStaff}}" class="date-filter">
+      <picker mode="date" value="{{dateFilter}}" bindchange="onDateChange">
+        <view class="date-filter-value">
+          <view class="ico ico-calendar ico-xs"></view>
+          <text>{{dateFilterText}}</text>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+      <view class="filter-item {{activeTab === 'today' ? 'active' : ''}}" bindtap="onToday">今天</view>
+      <view class="filter-item" bindtap="onResetDate">全部日期</view>
+    </view>
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{item.key === activeTab ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="onTabTap"
+      >{{item.label}}</view>
+    </view>
+    <view class="list-meta">{{summaryText}}</view>
+  </view>
+
+  <view class="container appt-body">
+    <view wx:if="{{loading}}" class="appt-loading">
+      <text class="muted">正在加载预约记录…</text>
+    </view>
+
+    <block wx:elif="{{list.length}}">
+      <view wx:for="{{list}}" wx:key="id" class="appt-card" data-id="{{item.id}}" bindtap="openDetail">
+        <view class="appt-head">
+          <view class="appt-when">
+            <text class="appt-date">{{item.dateText}}</text>
+            <text class="appt-week">{{item.weekdayText}}</text>
+          </view>
+          <status-tag value="{{item.status}}" kind="appointment"></status-tag>
+        </view>
+        <view class="appt-line">
+          <text class="appt-time">{{item.timeText}}</text>
+          <text class="tag tag-teal">{{item.typeLabel}}</text>
+          <text wx:if="{{item.queueText}}" class="tag tag-blue">{{item.queueText}}</text>
+        </view>
+        <view class="appt-subject">{{item.subjectName}}</view>
+        <view class="appt-sub">{{item.subjectSub}}</view>
+        <view wx:if="{{item.reasonText}}" class="appt-reason line2">{{item.reasonText}}</view>
+        <view class="appt-foot">
+          <text class="appt-no">预约号 {{item.noText}}</text>
+          <view class="link-row">查看详情<view class="chev"></view></view>
+        </view>
+      </view>
+      <view class="loading-more">{{hasMore ? '上拉加载更多' : '没有更多预约了'}}</view>
+    </block>
+
+    <empty-state wx:else text="{{emptyText}}" hint="{{emptyHint}}"></empty-state>
+  </view>
+</view>

@@ -1,0 +1,102 @@
+/* 排班审批：白底页头 + 下划线分区 + 信息卡片列表 */
+.requests-page { padding-bottom: 60rpx; }
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+/* 页内主分区筛选 */
+.req-filter {
+  background: #ffffff;
+  border-bottom: 2rpx solid #e9ebef;
+  padding: 6rpx 32rpx 0;
+}
+
+.req-body { margin-top: 24rpx; }
+.loading-card { padding: 60rpx; text-align: center; }
+
+/* 申请卡片 */
+.req-card { margin-top: 20rpx; }
+.req-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.req-type {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 18rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.req-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  min-width: 0;
+}
+.req-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0f172a;
+  flex-shrink: 0;
+}
+.req-meta {
+  font-size: 22rpx;
+  color: #98a2b3;
+  margin-top: 4rpx;
+}
+
+/* 字段行 */
+.req-lines { padding: 10rpx 0 2rpx; }
+.req-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 18rpx;
+  padding: 8rpx 0;
+}
+.req-key {
+  width: 130rpx;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #98a2b3;
+  line-height: 1.6;
+}
+.req-val {
+  flex: 1;
+  font-size: 25rpx;
+  color: #344054;
+  line-height: 1.6;
+  word-break: break-all;
+}
+.req-val-strong { color: #0f172a; font-weight: 500; }
+
+/* 审批操作 */
+.req-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+.req-actions .btn { flex: 1; }
+
+/* 已处理备注 */
+.req-review {
+  margin-top: 14rpx;
+  background: #f9fafb;
+  border: 2rpx solid #f0f2f5;
+  border-radius: 10rpx;
+  padding: 12rpx 16rpx;
+  font-size: 22rpx;
+  color: #667085;
+  line-height: 1.6;
+}

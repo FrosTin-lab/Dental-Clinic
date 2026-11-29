@@ -1,0 +1,14 @@
+<scroll-view class="date-strip" scroll-x enable-flex show-scrollbar="{{false}}">
+  <view
+    wx:for="{{items}}"
+    wx:key="date"
+    class="date-item {{item.date === value ? 'date-active' : ''}} {{item.disabled ? 'date-disabled' : ''}}"
+    data-date="{{item.date}}"
+    data-disabled="{{item.disabled}}"
+    bindtap="onTap"
+  >
+    <view class="date-week">{{item.weekday}}</view>
+    <view class="date-day">{{item.label}}</view>
+    <view wx:if="{{item.count}}" class="date-count">{{item.count}} 可约</view>
+  </view>
+</scroll-view>

@@ -1,0 +1,38 @@
+.bill-page { padding-bottom: 40rpx; }
+
+.bill-filter {
+  background: #ffffff;
+  border-bottom: 2rpx solid #e9ebef;
+  padding: 6rpx 32rpx 0;
+}
+.bill-note {
+  padding: 4rpx 0 16rpx;
+  font-size: 21rpx;
+  color: #98a2b3;
+  line-height: 1.5;
+}
+.bill-body { margin-top: 24rpx; }
+.loading-block { padding: 52rpx 0; text-align: center; }
+
+/* 收费单列表行 */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.row-item:last-child { border-bottom: none; }
+.row-item:active { background: #f8faf9; }
+.row-main { flex: 1; min-width: 0; }
+.row-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.row-title { font-size: 27rpx; color: #0f172a; }
+.row-sub { margin-top: 4rpx; font-size: 22rpx; color: #98a2b3; }
+.row-side { flex-shrink: 0; text-align: right; padding-left: 12rpx; }
+.row-side-label { font-size: 21rpx; color: #98a2b3; }
+.row-side-amount { margin-top: 2rpx; font-size: 30rpx; }

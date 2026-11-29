@@ -1,0 +1,186 @@
+<view class="page patient-detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="panel loading-card">
+      <text class="muted">正在加载患者档案...</text>
+    </view>
+  </view>
+
+  <block wx:elif="{{patient}}">
+    <view class="hero">
+      <view class="patient-head">
+        <view class="avatar patient-avatar">{{patient.initial}}</view>
+        <view class="flex1">
+          <view class="patient-name">
+            {{patient.name}}
+            <text class="tag tag-teal">{{patient.genderLabel}}</text>
+            <text wx:if="{{patient.ageText}}" class="patient-age">{{patient.ageText}}</text>
+          </view>
+          <view class="patient-phone" bindtap="copyPhone">
+            <text class="num">{{patient.phone}}</text>
+            <text class="copy-tip">复制</text>
+          </view>
+          <view class="patient-store">
+            <view class="ico ico-hospital ico-xs"></view>
+            <text>{{patient.storeName}}</text>
+          </view>
+        </view>
+        <view wx:if="{{isDoctor}}" class="tag tag-gray">只读</view>
+      </view>
+    </view>
+
+    <view class="container patient-body">
+      <view wx:if="{{patient.allergyText}}" class="notice notice-red">
+        <text class="strong">过敏史：</text>{{patient.allergyText}}
+      </view>
+
+      <view wx:if="{{patient.historySummary}}" class="section">
+        <section-card title="病史摘要">
+          <view class="info-text">{{patient.historySummary}}</view>
+        </section-card>
+      </view>
+
+      <view class="section">
+        <section-card title="档案信息">
+          <view wx:if="{{lastVisitText}}" class="detail-row">
+            <view class="detail-label">最近就诊</view>
+            <view class="detail-value">{{lastVisitText}}</view>
+          </view>
+          <view class="detail-row">
+            <view class="detail-label">患者账号</view>
+            <view class="detail-value">
+              <block wx:if="{{account}}">{{account.account}} <text class="tag tag-green">{{account.statusLabel}}</text></block>
+              <text wx:else class="muted">未开通患者登录账号，可在下方为其开通。</text>
+            </view>
+          </view>
+        </section-card>
+      </view>
+
+      <view class="stat-grid mt20">
+        <stat-card
+          wx:for="{{stats}}"
+          wx:key="label"
+          label="{{item.label}}"
+          value="{{item.value}}"
+          unit="{{item.unit}}"
+          tone="{{item.tone}}"
+          data-tab="{{item.tab}}"
+          bind:tap="onStatTap"
+        ></stat-card>
+      </view>
+
+      <view class="section">
+        <section-card title="诊疗记录">
+          <view class="tabs record-tabs">
+            <view
+              wx:for="{{tabs}}"
+              wx:key="key"
+              class="tab {{activeTab === item.key ? 'tab-active' : ''}}"
+              data-tab="{{item.key}}"
+              bindtap="onTabTap"
+            >{{item.label}}</view>
+          </view>
+
+          <view class="record-body">
+            <view wx:if="{{tabLoading}}" class="loading-more">正在加载...</view>
+
+            <block wx:elif="{{activeTab === 'appointments'}}">
+              <view wx:if="{{appointments.length}}">
+                <view
+                  wx:for="{{appointments}}"
+                  wx:key="id"
+                  class="record-row"
+                  data-url="{{item.url}}"
+                  bindtap="openItem"
+                >
+                  <view class="record-main">
+                    <view class="record-title">{{item.dateText}} <text class="record-time num">{{item.timeText}}</text></view>
+                    <view class="record-sub">{{item.doctorText}}<text wx:if="{{item.typeLabel}}"> · {{item.typeLabel}}</text></view>
+                  </view>
+                  <status-tag value="{{item.status}}" kind="appointment"></status-tag>
+                </view>
+              </view>
+              <empty-state wx:else text="还没有预约记录" hint="可用下方「新建预约」为患者代约"></empty-state>
+            </block>
+
+            <block wx:elif="{{activeTab === 'visits'}}">
+              <view wx:if="{{visits.length}}">
+                <view
+                  wx:for="{{visits}}"
+                  wx:key="id"
+                  class="record-row"
+                  data-url="{{item.url}}"
+                  bindtap="openItem"
+                >
+                  <view class="record-main">
+                    <view class="record-title">{{item.dateText}} <text class="record-time">{{item.doctorText}}</text></view>
+                    <view class="record-sub line2">{{item.summary}}</view>
+                  </view>
+                  <status-tag value="{{item.status}}" kind="visit"></status-tag>
+                </view>
+              </view>
+              <empty-state wx:else text="还没有病历记录" hint="医生接诊并保存病历后会显示在这里"></empty-state>
+            </block>
+
+            <block wx:elif="{{activeTab === 'plans'}}">
+              <view wx:if="{{plans.length}}">
+                <view
+                  wx:for="{{plans}}"
+                  wx:key="id"
+                  class="record-row"
+                  data-url="{{item.url}}"
+                  bindtap="openItem"
+                >
+                  <view class="record-main">
+                    <view class="record-title">{{item.title}}</view>
+                    <view class="record-sub">{{item.no}} · {{item.amountText}}</view>
+                  </view>
+                  <status-tag value="{{item.status}}" kind="plan"></status-tag>
+                </view>
+              </view>
+              <empty-state wx:else text="还没有治疗方案" hint="牙医提交方案后会显示在这里"></empty-state>
+            </block>
+
+            <block wx:else>
+              <view wx:if="{{bills.length}}">
+                <view
+                  wx:for="{{bills}}"
+                  wx:key="id"
+                  class="record-row"
+                  data-url="{{item.url}}"
+                  bindtap="openItem"
+                >
+                  <view class="record-main">
+                    <view class="record-title">{{item.no}} <text class="record-time">{{item.typeLabel}}</text></view>
+                    <view class="record-sub">{{item.dateText}} · 应收 ¥{{item.amountText}}</view>
+                  </view>
+                  <status-tag value="{{item.status}}" kind="bill"></status-tag>
+                </view>
+              </view>
+              <empty-state wx:else text="还没有收费记录" hint="前台开单后可在「收费开单」查看与收款"></empty-state>
+            </block>
+          </view>
+        </section-card>
+      </view>
+
+      <view class="bottom-placeholder"></view>
+    </view>
+
+    <view wx:if="{{canEdit}}" class="bottom-bar">
+      <view class="btn btn-ghost btn-sm" bindtap="editPatient">编辑</view>
+      <view wx:if="{{!account}}" class="btn btn-soft btn-sm" bindtap="openAccount">
+        {{openingAccount ? '开通中...' : '开通账号'}}
+      </view>
+      <view class="flex1"></view>
+      <view class="btn btn-ghost btn-sm" bindtap="createAppointment">新建预约</view>
+      <view class="btn btn-primary btn-sm" bindtap="createBill">收费开单</view>
+    </view>
+
+    <view wx:if="{{isDoctor && patient}}" class="bottom-bar">
+      <view class="btn btn-primary btn-block" bindtap="createPlan">为该患者创建治疗方案</view>
+    </view>
+  </block>
+
+  <view wx:else class="container">
+    <empty-state text="患者档案不存在" hint="请返回患者列表重新选择"></empty-state>
+  </view>
+</view>

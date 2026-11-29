@@ -1,0 +1,86 @@
+<view class="page requests-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">排班审批</view>
+        <view class="hero-sub">请假 / 调班 / 新增班次统一审批</view>
+      </view>
+      <view class="hero-action" bindtap="navRoster">值班表<view class="chev"></view></view>
+    </view>
+    <view class="hero-meta">
+      <text class="tag {{pendingCount ? 'tag-orange' : 'tag-gray'}}">{{pendingCount}} 条待审批</text>
+      <text class="t-xs muted">通过后自动更新值班表</text>
+    </view>
+  </view>
+
+  <view class="req-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{activeTab === item.key ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container req-body">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在加载排班申请...</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!list.length}}" class="panel">
+        <empty-state text="{{activeTab ? '该状态下暂无申请' : '暂无排班申请'}}" hint="牙医在小程序提交请假 / 调班 / 新增班次后会出现在这里"></empty-state>
+      </view>
+
+      <view wx:for="{{list}}" wx:key="id" class="card req-card">
+        <view class="req-head">
+          <view class="req-type">
+            <view class="ico ico-{{item.typeIcon}}"></view>
+          </view>
+          <view class="flex1">
+            <view class="req-name-row">
+              <text class="req-name">{{item.doctorName}}</text>
+              <text class="t-xs muted">{{item.doctorTitle}}</text>
+            </view>
+            <view class="req-meta">{{item.storeName}} · {{item.createdAtText}}</view>
+          </view>
+          <status-tag value="{{item.status}}" kind="request"></status-tag>
+        </view>
+
+        <view class="req-lines">
+          <view class="req-line">
+            <text class="req-key">类型</text>
+            <view class="req-val"><view class="tag tag-{{item.typeTone}}">{{item.typeLabel}}</view></view>
+          </view>
+          <view class="req-line">
+            <text class="req-key">目标时段</text>
+            <text class="req-val req-val-strong">{{item.targetText}}</text>
+          </view>
+          <view wx:if="{{item.fromText}}" class="req-line">
+            <text class="req-key">原班次</text>
+            <text class="req-val">{{item.fromText}}</text>
+          </view>
+          <view class="req-line">
+            <text class="req-key">申请原因</text>
+            <text class="req-val">{{item.reason || '未填写原因'}}</text>
+          </view>
+          <view class="req-line">
+            <text class="req-key">影响预约</text>
+            <text class="req-val {{item.affectedCount ? 'danger' : 'muted'}}">{{item.affectedText}}</text>
+          </view>
+        </view>
+
+        <view wx:if="{{item.canHandle}}" class="req-actions">
+          <button class="btn btn-danger btn-sm" data-id="{{item.id}}" disabled="{{processing}}" bindtap="rejectRequest">驳回</button>
+          <button class="btn btn-primary btn-sm" data-id="{{item.id}}" disabled="{{processing}}" bindtap="approveRequest">通过</button>
+        </view>
+        <view wx:if="{{item.reviewerText}}" class="req-review">{{item.reviewerText}}</view>
+      </view>
+
+      <view class="notice mt20">通过请假 / 调班申请会自动变更值班表；受影响且未完成的预约将被取消并通知患者，不影响已完成就诊。</view>
+    </block>
+  </view>
+</view>

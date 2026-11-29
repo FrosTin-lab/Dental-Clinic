@@ -1,0 +1,7 @@
+<view class="stat-item {{tone ? 'stat-' + tone : ''}}" bindtap="onTap">
+  <view class="stat-value">
+    {{value}}<text wx:if="{{unit}}" class="stat-unit">{{unit}}</text>
+  </view>
+  <view class="stat-label">{{label}}</view>
+  <view wx:if="{{hint}}" class="stat-hint">{{hint}}</view>
+</view>

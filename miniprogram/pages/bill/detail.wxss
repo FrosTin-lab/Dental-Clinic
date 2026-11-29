@@ -1,0 +1,95 @@
+.bill-detail-page { padding-bottom: 40rpx; }
+.bill-detail-body { margin-top: 4rpx; }
+.loading-block { padding: 64rpx 0; text-align: center; }
+
+/* 页头金额 */
+.bill-hero-amount { margin-top: 6rpx; }
+.bill-hero-no { font-weight: 600; }
+.bill-hero-tip { margin-top: 14rpx; font-size: 23rpx; color: #667085; line-height: 1.6; }
+
+/* key-value 行 */
+.detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  min-height: 88rpx;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row-link:active { background: #f8faf9; }
+.detail-label { font-size: 26rpx; color: #667085; flex-shrink: 0; }
+.detail-value { flex: 1; text-align: right; font-size: 27rpx; color: #0f172a; }
+.detail-value-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+}
+.detail-value-wrap .detail-link { min-width: 0; }
+.detail-link { color: #0f6b5c; font-size: 27rpx; }
+
+/* 费用明细 */
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.item-name { font-size: 27rpx; font-weight: 500; color: #0f172a; }
+.item-sub { margin-top: 4rpx; font-size: 22rpx; color: #98a2b3; }
+.item-price { font-size: 28rpx; flex-shrink: 0; }
+
+/* 金额汇总 */
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  font-size: 26rpx;
+}
+.summary-label { color: #667085; }
+.summary-label-strong { color: #0f172a; font-weight: 600; }
+.summary-value { font-size: 27rpx; }
+.summary-discount { font-size: 27rpx; color: #067647; font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif; }
+.summary-row-last {
+  margin-top: 8rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+
+/* 支付流水 */
+.payment-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.payment-row:last-child { border-bottom: none; }
+.payment-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.payment-method { font-size: 27rpx; font-weight: 500; color: #0f172a; }
+.payment-sub { margin-top: 4rpx; font-size: 22rpx; color: #98a2b3; }
+.payment-amount { font-size: 28rpx; flex-shrink: 0; }
+
+/* 空态 */
+.empty-inline {
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: #98a2b3;
+  line-height: 1.6;
+}

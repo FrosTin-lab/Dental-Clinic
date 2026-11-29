@@ -1,0 +1,72 @@
+.doctor-page { padding-bottom: 0; }
+.doctor-body { padding-top: 8rpx; }
+.doctor-body .panel:first-child { margin-top: 24rpx; }
+.doctor-body .section:first-child { margin-top: 24rpx; }
+
+/* ===== 页头 ===== */
+.doctor-avatar {
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 28rpx;
+  background: #f2f4f7;
+  color: #0f6b5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.doctor-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 10rpx;
+  flex-wrap: wrap;
+}
+.doctor-store { font-size: 22rpx; color: #667085; }
+
+/* ===== 门店入口 ===== */
+.store-link { margin-top: 20rpx; }
+.store-link:active { background: #f8faf9; }
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 30rpx;
+}
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-size: 28rpx; font-weight: 500; color: #0f172a; line-height: 1.4; }
+.row-sub { margin-top: 4rpx; font-size: 22rpx; color: #98a2b3; line-height: 1.5; }
+.menu-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ===== 医生介绍 ===== */
+.intro-body { padding-top: 22rpx; }
+.intro-text { font-size: 27rpx; color: #344054; line-height: 1.8; }
+
+/* ===== 可预约日期 ===== */
+.panel-body-top { padding-top: 24rpx; }
+.slot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 28rpx 0 18rpx;
+}
+.slot-date { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.slot-tip { font-size: 22rpx; color: #98a2b3; }
+
+/* ===== 底部操作 ===== */
+.book-side { flex: 1; min-width: 0; padding-right: 16rpx; }
+.book-side-label { font-size: 22rpx; color: #667085; line-height: 1.4; }
+.book-side-time { margin-top: 2rpx; font-size: 26rpx; font-weight: 600; color: #0f6b5c; }
+.book-btn { width: 280rpx; flex-shrink: 0; }

@@ -1,0 +1,138 @@
+<view class="page bill-detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="card loading-block"><text class="muted">正在加载收费单…</text></view>
+  </view>
+
+  <block wx:elif="{{bill}}">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-eyebrow">{{isPatient ? '本次应付金额' : '收费单应付金额'}}</view>
+          <view class="bill-hero-amount"><text class="price price-lg">{{bill.payableText}}</text></view>
+          <view class="hero-sub">收费单 <text class="num bill-hero-no">{{bill.no}}</text> · {{bill.typeLabel}}</view>
+        </view>
+        <status-tag value="{{bill.status}}" kind="bill"></status-tag>
+      </view>
+      <view wx:if="{{bill.originalText}}" class="notice notice-gray mt16">
+        <view class="ico ico-info ico-xs"></view>
+        <text>{{bill.originalText}}</text>
+      </view>
+      <view wx:else class="bill-hero-tip">{{isPatient ? '请到前台出示本收费单完成线下结算。' : '线下收款登记，支持现金、微信、支付宝与刷卡。'}}</view>
+    </view>
+
+    <view class="container bill-detail-body">
+      <section-card title="收费信息">
+        <view class="detail-row">
+          <text class="detail-label">患者</text>
+          <text class="detail-value">{{bill.patientLine}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">门店</text>
+          <text class="detail-value">{{bill.storeText}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">收费类型</text>
+          <text class="detail-value">{{bill.typeLabel}}</text>
+        </view>
+        <view class="detail-row">
+          <text class="detail-label">开单时间</text>
+          <text class="detail-value num">{{bill.createdText}}</text>
+        </view>
+        <view wx:if="{{bill.paidText}}" class="detail-row">
+          <text class="detail-label">支付时间</text>
+          <text class="detail-value num">{{bill.paidText}}</text>
+        </view>
+        <view wx:if="{{bill.planTitle}}" class="detail-row detail-row-link" bindtap="openPlan">
+          <text class="detail-label">关联方案</text>
+          <view class="detail-value-wrap">
+            <text class="detail-link ellipsis">{{bill.planTitle}}</text>
+            <view class="chev chev-brand"></view>
+          </view>
+        </view>
+        <view wx:if="{{visit}}" class="detail-row detail-row-link" bindtap="openVisit">
+          <text class="detail-label">关联就诊</text>
+          <view class="detail-value-wrap">
+            <text class="detail-link">{{visit.dateText}} 就诊记录</text>
+            <view class="chev chev-brand"></view>
+          </view>
+        </view>
+      </section-card>
+
+      <section-card title="费用明细">
+        <block wx:if="{{items.length}}">
+          <view wx:for="{{items}}" wx:key="id" class="item-row">
+            <view class="flex1">
+              <view class="item-name">{{item.name}}</view>
+              <view class="item-sub">{{item.toothText}}{{item.toothText ? ' · ' : ''}}数量 {{item.quantity}} · 单价 {{item.unitPriceText}}</view>
+            </view>
+            <text class="price item-price">{{item.amountText}}</text>
+          </view>
+        </block>
+        <view wx:else class="empty-inline">该收费单暂无收费项目</view>
+      </section-card>
+
+      <section-card title="金额汇总">
+        <view class="summary-row">
+          <text class="summary-label">项目合计</text>
+          <text class="price summary-value">{{bill.totalText}}</text>
+        </view>
+        <view wx:if="{{bill.discountCents}}" class="summary-row">
+          <text class="summary-label">优惠减免</text>
+          <text class="summary-discount">-¥{{bill.discountText}}</text>
+        </view>
+        <view class="summary-row summary-row-last">
+          <text class="summary-label summary-label-strong">应付金额</text>
+          <text class="price price-lg">{{bill.payableText}}</text>
+        </view>
+      </section-card>
+
+      <section-card title="支付流水">
+        <block wx:if="{{payments.length}}">
+          <view wx:for="{{payments}}" wx:key="id" class="payment-row">
+            <view class="payment-icon"><view class="ico ico-credit-card"></view></view>
+            <view class="flex1">
+              <view class="payment-method">{{item.methodLabel}}</view>
+              <view class="payment-sub">{{item.timeText}} · 收款人 {{item.receiverName}}</view>
+              <view wx:if="{{item.note}}" class="payment-sub">备注 {{item.note}}</view>
+            </view>
+            <text class="price payment-amount">{{item.amountText}}</text>
+          </view>
+        </block>
+        <view wx:else class="empty-inline">尚未产生支付流水，结算后会显示收款方式与时间。</view>
+      </section-card>
+
+      <view wx:if="{{isPatient}}" class="notice notice-teal mt20">
+        <view class="ico ico-lock ico-xs"></view>
+        <text>患者端仅可查看收费明细；如需补打票据或核对费用，请联系前台。</text>
+      </view>
+      <view wx:if="{{isFront && bill.status === 'unpaid'}}" class="notice mt20">
+        <view class="ico ico-info ico-xs"></view>
+        <text>请确认患者已线下付款后再点击“确认收款”，收款后会通知患者并更新方案已收金额。</text>
+      </view>
+      <view wx:if="{{showAnyAction}}" class="bottom-placeholder"></view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{showAnyAction && !loading}}" class="bottom-bar">
+  <button
+    wx:if="{{canCancelBill}}"
+    class="btn btn-ghost flex1"
+    disabled="{{submitting}}"
+    bindtap="cancelBill"
+  >作废收费单</button>
+  <button
+    wx:if="{{canPay}}"
+    class="btn btn-primary flex1"
+    loading="{{submitting}}"
+    disabled="{{submitting}}"
+    bindtap="pay"
+  >确认收款</button>
+  <button
+    wx:if="{{canReverse}}"
+    class="btn btn-danger flex1"
+    loading="{{submitting}}"
+    disabled="{{submitting}}"
+    bindtap="reverse"
+  >冲正</button>
+</view>

@@ -1,0 +1,225 @@
+<view class="page roster-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">值班表</view>
+        <view class="hero-sub">{{dateRangeText}} · 共 {{rangeDays}} 天</view>
+      </view>
+      <view class="tag tag-teal">{{totalShifts}} 个班次</view>
+    </view>
+    <view class="hero-actions">
+      <view class="btn btn-primary btn-sm" bindtap="openEditor">
+        <view class="ico ico-plus ico-sm ico-white"></view>
+        新增单日班次
+      </view>
+      <view class="btn btn-ghost btn-sm" bindtap="navTemplate">
+        <view class="ico ico-calendar ico-sm"></view>
+        排班模板
+      </view>
+    </view>
+  </view>
+
+  <view class="roster-filter">
+    <view class="filter-line">
+      <picker mode="date" value="{{dateFrom}}" bindchange="onFromChange">
+        <view class="date-pick">
+          <view class="ico ico-calendar ico-xs"></view>
+          <text class="num">{{dateFrom}}</text>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+      <text class="date-sep">至</text>
+      <picker mode="date" value="{{dateTo}}" bindchange="onToChange">
+        <view class="date-pick">
+          <view class="ico ico-calendar ico-xs"></view>
+          <text class="num">{{dateTo}}</text>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="filter-line">
+      <view class="filter-item {{weekOffset === -1 ? 'active' : ''}}" data-offset="-1" bindtap="goWeek">上周</view>
+      <view class="filter-item {{weekOffset === 0 ? 'active' : ''}}" data-offset="0" bindtap="goWeek">本周</view>
+      <view class="filter-item {{weekOffset === 1 ? 'active' : ''}}" data-offset="1" bindtap="goWeek">下周</view>
+    </view>
+    <scroll-view class="store-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="store-scroll-inner">
+        <view
+          wx:for="{{stores}}"
+          wx:key="id"
+          class="filter-item store-chip {{storeId === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="pickStore"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="container">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在加载值班表…</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!groups.length}}" class="card empty-card">
+        <empty-state text="所选范围内没有排班" hint="可在排班模板中维护固定出诊时段，或新增单日班次">
+          <view class="btn btn-primary btn-sm mt20" bindtap="openEditor">新增单日班次</view>
+        </empty-state>
+      </view>
+
+      <view wx:else class="week-table">
+        <view class="week-thead">
+          <view class="week-th week-th-date">日期</view>
+          <view class="week-th">上午</view>
+          <view class="week-th">下午</view>
+        </view>
+
+        <view wx:for="{{weekRows}}" wx:key="date" class="week-tr {{item.isToday ? 'week-tr-today' : ''}}">
+          <view class="week-td week-date-cell">
+            <view class="week-date-day num">{{item.dateShort}}</view>
+            <view class="week-date-week">{{item.weekday}}</view>
+            <view wx:if="{{item.count}}" class="week-date-count">{{item.count}} 班</view>
+          </view>
+
+          <view class="week-td">
+            <block wx:if="{{item.am.length}}">
+              <view
+                wx:for="{{item.am}}"
+                wx:for-item="shift"
+                wx:key="id"
+                class="shift-chip {{shift.status !== 'on' ? 'is-off' : ''}}"
+              >
+                <view class="chip-head">
+                  <text class="chip-name">{{shift.doctorName}}</text>
+                  <status-tag value="{{shift.status}}" kind="shift"></status-tag>
+                </view>
+                <view class="chip-time">{{shift.timeText}}</view>
+                <view class="chip-sub">{{shift.storeName}} · {{shift.appointmentText}}{{shift.sourceLabel ? ' · ' + shift.sourceLabel : ''}}</view>
+                <view wx:if="{{shift.note}}" class="chip-sub">备注：{{shift.note}}</view>
+                <view wx:if="{{shift.doctorTitle || shift.canSuspend}}" class="chip-foot">
+                  <text class="chip-title">{{shift.doctorTitle}}</text>
+                  <text
+                    wx:if="{{shift.canSuspend}}"
+                    class="chip-action"
+                    data-id="{{shift.id}}"
+                    data-date="{{shift.date}}"
+                    data-periodlabel="{{shift.periodLabel}}"
+                    data-count="{{shift.appointmentCount}}"
+                    bindtap="suspendShift"
+                  >停诊</text>
+                </view>
+              </view>
+            </block>
+            <view wx:else class="cell-empty">—</view>
+          </view>
+
+          <view class="week-td">
+            <block wx:if="{{item.pm.length}}">
+              <view
+                wx:for="{{item.pm}}"
+                wx:for-item="shift"
+                wx:key="id"
+                class="shift-chip {{shift.status !== 'on' ? 'is-off' : ''}}"
+              >
+                <view class="chip-head">
+                  <text class="chip-name">{{shift.doctorName}}</text>
+                  <status-tag value="{{shift.status}}" kind="shift"></status-tag>
+                </view>
+                <view class="chip-time">{{shift.timeText}}</view>
+                <view class="chip-sub">{{shift.storeName}} · {{shift.appointmentText}}{{shift.sourceLabel ? ' · ' + shift.sourceLabel : ''}}</view>
+                <view wx:if="{{shift.note}}" class="chip-sub">备注：{{shift.note}}</view>
+                <view wx:if="{{shift.doctorTitle || shift.canSuspend}}" class="chip-foot">
+                  <text class="chip-title">{{shift.doctorTitle}}</text>
+                  <text
+                    wx:if="{{shift.canSuspend}}"
+                    class="chip-action"
+                    data-id="{{shift.id}}"
+                    data-date="{{shift.date}}"
+                    data-periodlabel="{{shift.periodLabel}}"
+                    data-count="{{shift.appointmentCount}}"
+                    bindtap="suspendShift"
+                  >停诊</text>
+                </view>
+              </view>
+            </block>
+            <view wx:else class="cell-empty">—</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice notice-row mt24">
+        <view class="ico ico-warning ico-sm"></view>
+        <text class="flex1">停诊会取消该医生当天该时段（上午/下午）的全部未完成预约，并通知患者与前台跟进改约；已停诊的班次不再显示操作。</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 新增单日班次 -->
+  <view wx:if="{{editor.show}}" class="modal-mask" bindtap="closeEditor">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title modal-sheet-title">新增单日班次</view>
+      <view class="modal-close-x" bindtap="closeEditor"><view class="ico ico-x ico-xs"></view></view>
+      <view class="modal-desc">维护单个医生某一天的门诊时段，保存后立即对患者可见可约。</view>
+      <view class="form modal-form">
+        <view class="field">
+          <text class="field-label">牙医<text class="required">*</text></text>
+          <picker class="flex1" mode="selector" range="{{doctors}}" range-key="label" value="{{editor.doctorIndex}}" bindchange="onEditorDoctorChange">
+            <view class="field-picker">
+              <text class="picker-value">{{editor.doctorLabel || '请选择牙医'}}</text>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">门店</text>
+          <text class="field-value">{{editor.storeName || '跟随牙医归属门店'}}</text>
+        </view>
+        <view class="field">
+          <text class="field-label">日期<text class="required">*</text></text>
+          <picker class="flex1" mode="date" value="{{editor.date}}" bindchange="onEditorDateChange">
+            <view class="field-picker">
+              <text class="picker-value num">{{editor.date}}</text>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">上午 / 下午</text>
+          <picker class="flex1" mode="selector" range="{{periodOptions}}" range-key="label" value="{{editor.periodIndex}}" bindchange="onEditorPeriodChange">
+            <view class="field-picker">
+              <text class="picker-value">{{editor.periodLabel}}</text>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">开始时间</text>
+          <picker class="flex1" mode="time" value="{{editor.startTime}}" bindchange="onEditorStartChange">
+            <view class="field-picker">
+              <text class="picker-value num">{{editor.startTime}}</text>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">结束时间</text>
+          <picker class="flex1" mode="time" value="{{editor.endTime}}" bindchange="onEditorEndChange">
+            <view class="field-picker">
+              <text class="picker-value num">{{editor.endTime}}</text>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">备注</text>
+          <input class="field-input" value="{{editor.note}}" placeholder="选填，如临时加班" placeholder-class="input-placeholder" bindinput="onEditorNoteInput" />
+        </view>
+      </view>
+      <view class="notice notice-teal mt16">同一医生同一天同一时段只能有一个班次；新增班次会立即对患者可见可约。</view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeEditor">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveShift">{{submitting ? '保存中…' : '添加班次'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

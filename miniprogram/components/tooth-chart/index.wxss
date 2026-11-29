@@ -1,0 +1,20 @@
+.tooth-wrap { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16rpx; }
+.tooth-quadrant { background: #f9fafb; border: 2rpx solid #f0f2f5; border-radius: 14rpx; padding: 12rpx 10rpx; }
+.tooth-quadrant-label { font-size: 20rpx; color: #98a2b3; text-align: center; margin-bottom: 8rpx; }
+.tooth-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4rpx; }
+.tooth {
+  height: 44rpx;
+  border-radius: 6rpx;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17rpx;
+  color: #667085;
+  border: 2rpx solid #e9ebef;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.tooth-legend { margin-top: 18rpx; display: flex; flex-wrap: wrap; gap: 10rpx; }
+.tooth-legend-item { font-size: 21rpx; background: #f2f4f7; border-radius: 8rpx; padding: 6rpx 14rpx; }
+.tooth-legend-code { font-weight: 700; margin-right: 6rpx; color: #0b5549; }
+.tooth-legend-result { color: #667085; }

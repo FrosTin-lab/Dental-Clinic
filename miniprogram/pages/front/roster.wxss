@@ -1,0 +1,39 @@
+.roster-page { padding-bottom: 48rpx; }
+.roster-filter {
+  background: #FFFFFF;
+  border-bottom: 2rpx solid #E9EBEF;
+  padding: 6rpx 32rpx 0;
+}
+.roster-filter .tabs { flex: 1; }
+.loading-card { padding: 52rpx 0; text-align: center; }
+
+/* 排班行 */
+.row-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #F0F2F5;
+}
+.row-item:last-child { border-bottom: none; }
+.row-item:active { background: #F8FAF9; }
+.row-main { flex: 1; min-width: 0; }
+.row-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #0F172A;
+}
+.row-sub { font-size: 22rpx; color: #98A2B3; margin-top: 4rpx; line-height: 1.5; }
+.row-side {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8rpx;
+}
+.shift-title { font-size: 22rpx; color: #98A2B3; font-weight: 400; }
+.shift-count { font-size: 21rpx; color: #B54708; }

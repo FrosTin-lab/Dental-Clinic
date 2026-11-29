@@ -1,0 +1,66 @@
+<view class="page plan-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">治疗方案</view>
+        <view class="hero-sub">{{noteText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="plan-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{item.key === activeTab ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container plan-body">
+    <view wx:if="{{loading}}" class="panel loading-block">
+      <text class="muted">正在加载治疗方案…</text>
+    </view>
+
+    <block wx:elif="{{list.length}}">
+      <view wx:for="{{list}}" wx:key="id" class="card plan-card" data-id="{{item.id}}" bindtap="openDetail">
+        <view class="plan-top">
+          <view class="flex1">
+            <view class="plan-title line2">{{item.title}}</view>
+            <view class="plan-meta"><text class="num">{{item.dateText}}</text> · {{item.doctorLine}}</view>
+          </view>
+          <status-tag value="{{item.status}}" kind="plan"></status-tag>
+        </view>
+        <view class="plan-money">
+          <view class="plan-money-item plan-money-item-line">
+            <view class="plan-money-label">方案总额</view>
+            <view class="plan-money-value"><text class="price">{{item.totalText}}</text></view>
+          </view>
+          <view class="plan-money-item plan-money-item-line">
+            <view class="plan-money-label">已收金额</view>
+            <view class="plan-money-value"><text class="price price-success">{{item.paidText}}</text></view>
+          </view>
+          <view class="plan-money-item">
+            <view class="plan-money-label">治疗安排</view>
+            <view class="plan-money-value plan-money-text">{{item.progressText}}</view>
+          </view>
+        </view>
+        <view wx:if="{{item.requiresConsent || item.submittedText}}" class="plan-tags">
+          <text wx:if="{{item.requiresConsent}}" class="tag tag-orange">含高风险项目</text>
+          <text wx:if="{{item.requiresConsent && item.hasConsent}}" class="tag tag-green">已签知情同意</text>
+          <text wx:if="{{!item.requiresConsent}}" class="tag tag-gray">{{item.submittedText}}</text>
+        </view>
+        <view class="plan-foot">
+          <text class="plan-no num">{{item.no}}</text>
+          <view class="link-row">查看方案<view class="chev chev-brand"></view></view>
+        </view>
+      </view>
+      <view class="loading-more">{{hasMore ? '上拉加载更多' : '没有更多方案了'}}</view>
+    </block>
+
+    <empty-state wx:else text="{{emptyText}}" hint="{{emptyHint}}"></empty-state>
+  </view>
+</view>

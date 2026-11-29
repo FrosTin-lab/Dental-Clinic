@@ -1,0 +1,79 @@
+<view class="page doctor-page">
+  <view class="hero doctor-hero">
+    <view class="hero-top">
+      <view class="doctor-avatar">{{doctor.initial || '医'}}</view>
+      <view class="flex1">
+        <view class="hero-name">{{doctor.name || '牙医详情'}}</view>
+        <view class="doctor-title-row">
+          <view class="role-chip">{{doctor.titleText || '口腔医生'}}</view>
+          <text wx:if="{{doctor.storeName}}" class="doctor-store">{{doctor.storeName}}</text>
+        </view>
+        <view class="hero-sub">近 7 天可约 <text class="num teal">{{availableTotal}}</text> 个时段</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="container doctor-body">
+    <view wx:if="{{loading}}" class="panel">
+      <view class="panel-empty">正在加载牙医信息...</view>
+    </view>
+
+    <block wx:elif="{{doctor.name}}">
+      <view wx:if="{{doctor.storeName}}" class="panel store-link" bindtap="openStore">
+        <view class="row-item">
+          <view class="menu-icon"><view class="ico ico-store"></view></view>
+          <view class="row-main">
+            <view class="row-title">{{doctor.storeName}}</view>
+            <view class="row-sub">{{doctor.storeAddress || '点击查看门店详情与路线'}}</view>
+          </view>
+          <view class="chev"></view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">医生介绍</view>
+        </view>
+        <view class="panel">
+          <view class="panel-body intro-body">
+            <view class="intro-text">{{doctor.introText}}</view>
+            <view class="notice notice-teal mt16">出诊时间以门店排班为准，可预约时段实时更新；如遇临时停诊，前台会提前电话联系您。</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">可预约日期</view>
+          <view class="section-sub">未来 7 天</view>
+        </view>
+        <view class="panel">
+          <view class="panel-body panel-body-top">
+            <date-strip wx:if="{{days.length}}" dates="{{days}}" value="{{selectedDate}}" bindchange="onDateChange"></date-strip>
+            <view wx:else class="hint-line">近 7 天暂无可约时段，可电话联系前台咨询。</view>
+            <view class="slot-head">
+              <view class="slot-date">{{selectedDateText || '选择日期'}}</view>
+              <view class="slot-tip">点击可约时段</view>
+            </view>
+            <slot-picker slots="{{slots}}" value="{{selectedStartTime}}" bindselect="onSelectSlot"></slot-picker>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice mt24">预约提交后需牙医确认；到店前请提前 10 分钟签到。如需取消，请距开始时间 1 小时以上操作。</view>
+      <view wx:if="{{canBook}}" class="bottom-placeholder"></view>
+    </block>
+  </view>
+</view>
+
+<view wx:if="{{canBook && !loading}}" class="bottom-bar">
+  <view class="book-side">
+    <view class="book-side-label">{{bookHint}}</view>
+    <view wx:if="{{selectedStartTime}}" class="book-side-time"><text class="num">{{selectedDateText}} {{selectedStartTime}}</text></view>
+  </view>
+  <button
+    class="btn btn-primary book-btn {{bookDisabled ? 'btn-disabled' : ''}}"
+    disabled="{{bookDisabled}}"
+    bindtap="book"
+  >预约该医生</button>
+</view>

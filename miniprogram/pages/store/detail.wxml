@@ -1,0 +1,108 @@
+<view class="page store-page">
+  <view class="hero store-hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-eyebrow">连锁门店</view>
+        <view class="hero-name">{{store.name || '门店详情'}}</view>
+        <view class="hero-sub">营业时间 <text class="num">{{store.hoursText || '08:30-18:00'}}</text> · 营业中</view>
+      </view>
+      <view class="store-stats">
+        <view class="store-stat">
+          <view class="store-stat-num num">{{doctorCount}}</view>
+          <view class="store-stat-label">名牙医</view>
+        </view>
+        <view class="store-stat">
+          <view class="store-stat-num num">{{chairCount}}</view>
+          <view class="store-stat-label">台牙椅</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="container store-body">
+    <view wx:if="{{loading}}" class="panel">
+      <view class="panel-empty">正在加载门店信息...</view>
+    </view>
+
+    <block wx:elif="{{store.name}}">
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">门店信息</view>
+        </view>
+        <view class="panel">
+          <view class="row-item" bindtap="copyAddress">
+            <view class="menu-icon"><view class="ico ico-location"></view></view>
+            <view class="row-main">
+              <view class="row-label">门店地址</view>
+              <view class="row-value">{{store.addressText}}</view>
+            </view>
+            <view class="row-action">复制</view>
+          </view>
+          <view class="row-item" bindtap="callStore">
+            <view class="menu-icon"><view class="ico ico-phone"></view></view>
+            <view class="row-main">
+              <view class="row-label">联系电话</view>
+              <view class="row-value num">{{store.phoneText}}</view>
+            </view>
+            <view class="row-action">拨打</view>
+          </view>
+          <view class="row-item">
+            <view class="menu-icon"><view class="ico ico-clock"></view></view>
+            <view class="row-main">
+              <view class="row-label">营业时间</view>
+              <view class="row-value num">{{store.hoursText}}</view>
+            </view>
+            <view class="row-action row-action-muted">每日</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">门店介绍</view>
+        </view>
+        <view class="panel">
+          <view class="panel-body intro-body">
+            <view class="intro-text">{{store.introText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">店内牙医</view>
+          <view class="section-sub">共 {{doctorCount}} 位</view>
+        </view>
+        <view class="panel">
+          <view wx:if="{{doctors.length}}">
+            <view
+              wx:for="{{doctors}}"
+              wx:key="id"
+              class="doctor-row"
+              data-id="{{item.id}}"
+              bindtap="openDoctor"
+            >
+              <view class="avatar avatar-sm">{{item.initial}}</view>
+              <view class="flex1">
+                <view class="doctor-name-row">
+                  <text class="doctor-name">{{item.name}}</text>
+                  <text class="tag tag-teal doctor-title">{{item.title}}</text>
+                </view>
+                <view class="doctor-intro line2">{{item.intro || '擅长口腔综合诊疗，欢迎预约咨询。'}}</view>
+              </view>
+              <view class="chev"></view>
+            </view>
+          </view>
+          <empty-state wx:else text="该门店暂未配置坐诊牙医" hint="可先电话联系前台咨询"></empty-state>
+        </view>
+      </view>
+
+      <view class="notice mt24">预约成功后请提前 10 分钟到店签到；如需取消，请距开始时间 1 小时以上在小程序内操作。</view>
+      <view wx:if="{{canBook}}" class="bottom-placeholder"></view>
+    </block>
+  </view>
+</view>
+
+<view wx:if="{{canBook && !loading}}" class="bottom-bar">
+  <button class="btn btn-primary btn-block" bindtap="book">{{bookLabel}}</button>
+</view>

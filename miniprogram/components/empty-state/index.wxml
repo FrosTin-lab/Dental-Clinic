@@ -1,0 +1,8 @@
+<view class="empty">
+  <view class="empty-ico">
+    <view class="ico ico-file-text ico-lg"></view>
+  </view>
+  <view class="empty-text">{{text}}</view>
+  <view wx:if="{{hint}}" class="empty-hint">{{hint}}</view>
+  <view class="empty-action"><slot></slot></view>
+</view>

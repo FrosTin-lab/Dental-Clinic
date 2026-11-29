@@ -1,0 +1,66 @@
+.profile-head {
+  background: #ffffff;
+  padding: 40rpx 32rpx;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  border-bottom: 2rpx solid #e9ebef;
+}
+.profile-avatar {
+  width: 116rpx;
+  height: 116rpx;
+  border-radius: 50%;
+  background: #edf3f1;
+  color: #0b5549;
+  font-size: 44rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.profile-name { font-size: 40rpx; font-weight: 700; color: #0f172a; letter-spacing: -0.5rpx; line-height: 1.25; }
+.profile-role { font-size: 24rpx; color: #98a2b3; margin-top: 8rpx; }
+.profile-account-bar {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 20rpx 32rpx;
+  border-bottom: 2rpx solid #e9ebef;
+}
+.profile-account { font-size: 23rpx; color: #667085; }
+.profile-copy { font-size: 21rpx; color: #b4bcc8; }
+.profile-section-head { margin-top: 36rpx; }
+.profile-section-head + .section-head { margin-top: 36rpx; }
+.menu-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.section .list + .list { margin-top: 0; }
+.menu-value {
+  font-size: 22rpx;
+  color: #98a2b3;
+  max-width: 300rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 6rpx;
+}
+.profile-logout { margin-top: 44rpx; }
+.profile-footer {
+  text-align: center;
+  font-size: 21rpx;
+  color: #b4bcc8;
+  margin-top: 36rpx;
+  line-height: 1.6;
+  padding-bottom: 20rpx;
+}
+.profile-input-box { margin-top: 20rpx; height: 92rpx; }
+.profile-head + .profile-account-bar + .container .section { margin-top: 32rpx; }

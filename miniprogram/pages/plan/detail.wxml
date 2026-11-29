@@ -1,0 +1,171 @@
+<view class="page plan-detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="card loading-block"><text class="muted">正在加载治疗方案…</text></view>
+  </view>
+
+  <block wx:elif="{{plan}}">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-eyebrow">治疗方案 · 编号 <text class="num">{{plan.no}}</text></view>
+          <view class="hero-name">{{plan.title}}</view>
+          <view class="hero-sub">{{plan.doctorLine}}</view>
+        </view>
+        <status-tag value="{{plan.status}}" kind="plan"></status-tag>
+      </view>
+      <view wx:if="{{plan.createdText || isStaff}}" class="plan-hero-foot">
+        <text wx:if="{{plan.createdText}}" class="plan-hero-meta">{{plan.createdText}} 创建</text>
+        <text wx:if="{{isStaff}}" class="plan-hero-meta">患者 {{plan.patientLine}}</text>
+      </view>
+    </view>
+
+    <view class="container plan-detail-body">
+      <section-card title="费用与进度">
+        <view class="money-grid">
+          <view class="money-item money-item-line">
+            <view class="money-label">方案总额</view>
+            <view class="money-value"><text class="price">{{plan.totalText}}</text></view>
+          </view>
+          <view class="money-item money-item-line">
+            <view class="money-label">已收金额</view>
+            <view class="money-value"><text class="price price-success">{{plan.paidText}}</text></view>
+          </view>
+          <view class="money-item">
+            <view class="money-label">待收金额</view>
+            <view class="money-value"><text class="price">{{plan.remainingText}}</text></view>
+          </view>
+        </view>
+        <view class="progress-row">
+          <view class="progress-head">
+            <text class="t-sm sub">{{progressText}}</text>
+            <text class="t-sm strong teal num">{{progressPercent}}%</text>
+          </view>
+          <view class="progress-bar">
+            <view class="progress-bar-inner" style="width: {{progressPercent}}%;"></view>
+          </view>
+        </view>
+        <view wx:if="{{plan.submittedText}}" class="info-row">
+          <text class="info-row-label">提交患者确认</text>
+          <text class="info-row-value">{{plan.submittedText}}</text>
+        </view>
+        <view wx:if="{{plan.confirmedText}}" class="info-row">
+          <text class="info-row-label">患者确认时间</text>
+          <text class="info-row-value">{{plan.confirmedText}}</text>
+        </view>
+      </section-card>
+
+      <section-card title="知情同意">
+        <view slot="head" class="tag {{hasConsent ? 'tag-green' : (requiresConsent ? 'tag-orange' : 'tag-gray')}}">{{hasConsent ? '已签署' : (requiresConsent ? '需签署' : '无需签署')}}</view>
+        <view class="consent-state">{{consentText}}</view>
+        <view wx:if="{{requiresConsent}}" class="notice notice-red mt16">
+          <view class="ico ico-warning ico-xs"></view>
+          <text>本方案包含根管、种植、正畸或复杂拔牙等高风险项目，开始治疗前需充分了解风险并签署知情同意书。</text>
+        </view>
+        <view wx:if="{{showConfirmPanel && requiresConsent}}" class="consent-row" bindtap="toggleConsent">
+          <view class="consent-box {{consentChecked ? 'consent-box-checked' : ''}}">
+            <view wx:if="{{consentChecked}}" class="ico ico-check ico-white ico-xs"></view>
+          </view>
+          <view class="consent-text">我已阅读并同意《知情同意书》，了解治疗方案、风险与费用安排。</view>
+        </view>
+        <view wx:if="{{showConfirmPanel}}" class="consent-hint">{{confirmHint}}</view>
+      </section-card>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">分次治疗计划</view>
+          <view class="section-sub">{{progressText}}</view>
+        </view>
+        <view wx:for="{{itemGroups}}" wx:key="step" class="card step-card">
+          <view class="step-head">
+            <view class="step-title">{{item.title}}</view>
+            <view class="tag tag-{{item.tone}}">{{item.statusLabel}}</view>
+          </view>
+          <view wx:for="{{item.items}}" wx:for-item="line" wx:key="id" class="step-item">
+            <view class="flex1">
+              <view class="step-item-name">{{line.name}}<text wx:if="{{line.isHighRisk}}" class="tag tag-orange step-risk">高风险</text></view>
+              <view class="step-item-sub">{{line.toothText}} · 数量 {{line.quantity}} · 单价 {{line.unitPriceText}}</view>
+            </view>
+            <text class="price step-amount">{{line.amountText}}</text>
+          </view>
+          <view class="step-total">
+            <text class="step-total-label">本阶段合计</text>
+            <text class="price">{{item.totalText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">关联就诊</view>
+          <view class="section-sub">{{visits.length}} 次</view>
+        </view>
+        <view class="panel">
+          <block wx:if="{{visits.length}}">
+            <view
+              wx:for="{{visits}}"
+              wx:key="id"
+              class="visit-row"
+              data-id="{{item.id}}"
+              bindtap="openVisit"
+            >
+              <view class="visit-date num">{{item.dateText}}</view>
+              <view class="flex1">
+                <view class="visit-diagnosis ellipsis">{{item.diagnosisText}}</view>
+                <view class="visit-step">{{item.stepText}}</view>
+              </view>
+              <view class="chev"></view>
+            </view>
+          </block>
+          <view wx:else class="panel-empty">方案还没有关联的就诊记录，治疗开始后会自动关联。</view>
+        </view>
+      </view>
+
+      <view wx:if="{{plan.rejectedReasonText}}" class="notice notice-red mt20">
+        <view class="ico ico-warning ico-xs"></view>
+        <text>患者未接受该方案，原因：{{plan.rejectedReasonText}}</text>
+      </view>
+      <view wx:if="{{plan.terminatedReasonText}}" class="notice notice-red mt20">
+        <view class="ico ico-warning ico-xs"></view>
+        <text>方案已终止，原因：{{plan.terminatedReasonText}}</text>
+      </view>
+      <view wx:if="{{isPatient && plan.status === 'draft' && !showConfirmPanel}}" class="notice mt20">
+        <view class="ico ico-clock ico-xs"></view>
+        <text>医生尚未提交此方案，暂不能确认；提交后会通过站内消息通知您。</text>
+      </view>
+      <view wx:if="{{isDoctor && plan.status === 'draft' && plan.submittedText && !showSubmitBtn}}" class="notice notice-teal mt20">
+        <view class="ico ico-check-circle ico-xs"></view>
+        <text>方案已于 {{plan.submittedText}} 提交给患者，等待患者确认后可开始治疗。</text>
+      </view>
+      <view wx:if="{{role === 'front' || role === 'admin'}}" class="notice notice-teal mt20">
+        <view class="ico ico-lock ico-xs"></view>
+        <text>前台与管理者对治疗方案仅可查看，确认、拒绝与终止由患者和牙医操作。</text>
+      </view>
+
+      <view wx:if="{{showAnyAction}}" class="bottom-placeholder"></view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{showAnyAction && !loading}}" class="bottom-bar">
+  <button wx:if="{{showRejectBtn}}" class="btn btn-ghost flex1" bindtap="reject">拒绝方案</button>
+  <button
+    wx:if="{{showConfirmPanel}}"
+    class="btn btn-primary flex1 {{confirmDisabled ? 'btn-disabled' : ''}}"
+    disabled="{{confirmDisabled}}"
+    bindtap="confirm"
+  >确认方案</button>
+  <button wx:if="{{showEditBtn}}" class="btn btn-ghost flex1" bindtap="editPlan">编辑草稿</button>
+  <button
+    wx:if="{{showSubmitBtn}}"
+    class="btn btn-primary flex1"
+    loading="{{submitting}}"
+    disabled="{{submitting}}"
+    bindtap="submitPlan"
+  >提交患者确认</button>
+  <button
+    wx:if="{{showTerminateBtn}}"
+    class="btn btn-danger btn-block"
+    disabled="{{submitting}}"
+    bindtap="terminate"
+  >终止治疗方案</button>
+</view>

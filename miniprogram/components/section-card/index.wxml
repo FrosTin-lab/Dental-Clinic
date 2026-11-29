@@ -1,0 +1,8 @@
+<view class="card">
+  <view wx:if="{{showHead}}" class="card-head">
+    <view class="card-title">{{title}}</view>
+    <view wx:if="{{extra}}" class="card-extra" bindtap="onExtra">{{extra}}<view class="chev"></view></view>
+    <slot name="head"></slot>
+  </view>
+  <slot></slot>
+</view>

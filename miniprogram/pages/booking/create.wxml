@@ -1,0 +1,320 @@
+<view class="page booking-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="panel">
+      <view class="panel-empty">正在加载预约信息...</view>
+    </view>
+  </view>
+
+  <block wx:elif="{{isDoctorMode}}">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-eyebrow">预约挂号 · 医生查看</view>
+          <view class="hero-name">我的可约时段</view>
+          <view class="hero-sub">仅展示本人未来 7 天排班，医生账号不能代客创建预约</view>
+        </view>
+        <view class="tag tag-gray">只读</view>
+      </view>
+    </view>
+
+    <view class="container booking-body">
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">医生信息</view>
+        </view>
+        <view class="panel">
+          <view class="row-item">
+            <view class="avatar">{{lockedDoctor.initial}}</view>
+            <view class="row-main">
+              <view class="row-title">{{lockedDoctor.name}} · {{lockedDoctor.title}}</view>
+              <view class="row-sub">{{lockedDoctor.storeName}}</view>
+            </view>
+            <view class="tag tag-teal">本人</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">可预约日期</view>
+          <view class="section-sub">未来 7 天</view>
+        </view>
+        <view class="panel">
+          <view class="panel-body panel-body-top">
+            <date-strip wx:if="{{days.length}}" dates="{{days}}" value="{{selectedDate}}" bindchange="onDateChange"></date-strip>
+            <view wx:elif="{{availabilityLoading}}" class="hint-line">正在查询可约日期...</view>
+            <view wx:else class="hint-line">近 7 天暂无排班</view>
+            <view class="slot-head">
+              <view class="slot-date">{{selectedDateText || '选择日期'}}</view>
+              <view class="slot-tip">仅查看，不可代约</view>
+            </view>
+            <slot-picker slots="{{slots}}" value="{{selectedStartTime}}" bindselect="onSelectSlot"></slot-picker>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice notice-teal mt24">{{modeNote}}</view>
+      <view class="bottom-placeholder"></view>
+    </view>
+
+    <view class="bottom-bar">
+      <button class="btn btn-ghost" bindtap="goBack">返回</button>
+      <button class="btn btn-primary flex1" bindtap="goMyAppointments">查看我的预约</button>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view wx:if="{{isStaffMode}}" class="hero-eyebrow">前台代约</view>
+          <view class="hero-name">预约挂号</view>
+          <view class="hero-sub">{{isStaffMode ? '为患者选择门店、牙医与时段，提交后预约直接确认' : '选择门店、牙医与就诊时段，提交后等待牙医确认'}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="container booking-body">
+      <view wx:if="{{isStaffMode}}" class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">01</text>就诊患者</view>
+          <view wx:if="{{patient}}" class="section-more" bindtap="openPatientPicker">更换<view class="chev"></view></view>
+        </view>
+        <view class="panel">
+          <view wx:if="{{patient}}" class="row-item">
+            <view class="avatar">{{patient.initial}}</view>
+            <view class="row-main">
+              <view class="row-title">{{patient.name}}<text class="row-note">{{patient.genderText}} · {{patient.ageText}}</text></view>
+              <view class="row-sub">{{patient.phoneMasked}} · {{patient.storeName}}</view>
+            </view>
+            <view wx:if="{{patient.allergyText}}" class="tag tag-red">过敏 {{patient.allergyText}}</view>
+          </view>
+          <view wx:else class="row-item row-tappable" bindtap="openPatientPicker">
+            <view class="menu-icon"><view class="ico ico-user-plus"></view></view>
+            <view class="row-main">
+              <view class="row-title">请选择患者</view>
+              <view class="row-sub">按姓名或手机号搜索，前台仅显示本店患者</view>
+            </view>
+            <view class="chev"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">{{isStaffMode ? '02' : '01'}}</text>门店与牙医</view>
+        </view>
+        <view class="panel">
+          <picker mode="selector" range="{{storeNames}}" value="{{storeIndex}}" bindchange="onStoreChange">
+            <view class="row-item store-pick-row">
+              <view class="row-label">就诊门店<text class="required">*</text></view>
+              <view class="row-pick-value">{{storeName || '请选择门店'}}</view>
+              <view class="chev chev-down"></view>
+            </view>
+          </picker>
+          <view class="doctor-block">
+            <view class="doctor-label">选择牙医<text class="required">*</text></view>
+            <view wx:if="{{doctors.length}}" class="doctor-grid">
+              <view
+                wx:for="{{doctors}}"
+                wx:key="id"
+                class="doctor-chip {{item.id === doctorId ? 'doctor-chip-active' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="selectDoctor"
+              >
+                <view class="doctor-chip-initial">{{item.initial}}</view>
+                <view class="doctor-chip-body">
+                  <view class="doctor-chip-name">{{item.name}}</view>
+                  <view class="doctor-chip-title">{{item.title}}</view>
+                </view>
+              </view>
+            </view>
+            <view wx:elif="{{storeId}}" class="hint-line">该门店暂无可出诊牙医，请选择其他门店。</view>
+            <view wx:else class="hint-line">请先选择就诊门店。</view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{doctorId}}" class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">{{isStaffMode ? '03' : '02'}}</text>日期与时段</view>
+          <view class="section-sub">{{doctorName}}</view>
+        </view>
+        <view class="panel">
+          <view class="panel-body panel-body-top">
+            <date-strip wx:if="{{days.length}}" dates="{{days}}" value="{{selectedDate}}" bindchange="onDateChange"></date-strip>
+            <view wx:elif="{{availabilityLoading}}" class="hint-line">正在查询可约日期...</view>
+            <view wx:else class="hint-line">该牙医近 7 天暂无排班，请选择其他牙医。</view>
+            <view class="slot-head">
+              <view class="slot-date">{{selectedDateText || '选择日期'}}</view>
+              <view class="slot-tip">请选择可约时段</view>
+            </view>
+            <slot-picker slots="{{slots}}" value="{{selectedStartTime}}" bindselect="onSelectSlot"></slot-picker>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">{{isStaffMode ? '03' : '02'}}</text>日期与时段</view>
+        </view>
+        <view class="panel">
+          <empty-state text="还未选择牙医" hint="选择牙医后可查看未来 7 天的可约时段"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">{{isStaffMode ? '04' : '03'}}</text>诊疗项目与事由</view>
+        </view>
+        <view class="form">
+          <view class="field" bindtap="openServicePicker">
+            <view class="field-label">预约项目<text class="required">*</text></view>
+            <view class="picker-value">{{serviceName || '请选择诊疗项目'}}</view>
+            <view class="chev"></view>
+          </view>
+          <view wx:if="{{selectedService}}" class="service-picked">
+            <view class="flex1">
+              <view class="service-name">{{selectedService.name}}
+                <text class="tag tag-teal service-tag">{{selectedService.category}}</text>
+                <text wx:if="{{selectedService.isHighRisk}}" class="tag tag-orange service-tag">高风险</text>
+              </view>
+              <view class="hint-line mt4">参考时长约 {{selectedService.durationMin}} 分钟</view>
+            </view>
+            <view class="service-price">
+              <text class="price">{{servicePriceText}}</text>
+              <view class="hint-line">/ {{selectedService.unit}}</view>
+            </view>
+          </view>
+          <view class="field field-block reason-field">
+            <view class="field-label">就诊事由<text class="required">*</text></view>
+            <textarea
+              class="field-textarea"
+              value="{{reason}}"
+              maxlength="80"
+              placeholder="请简单描述症状或就诊需求，例如：右下后牙冷热痛三天"
+              placeholder-class="input-placeholder"
+              bindinput="onReasonInput"
+            ></textarea>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title"><text class="num step-no">{{isStaffMode ? '05' : '04'}}</text>确认预约信息</view>
+        </view>
+        <view class="panel">
+          <view class="summary-list">
+            <view class="summary-row">
+              <text class="summary-label">就诊人</text>
+              <text class="summary-value">{{patientNameText}}</text>
+            </view>
+            <view class="summary-row">
+              <text class="summary-label">门店 / 牙医</text>
+              <text class="summary-value">{{storeName || '未选择'}} · {{doctorName || '未选择'}}</text>
+            </view>
+            <view class="summary-row">
+              <text class="summary-label">就诊时间</text>
+              <text class="summary-value num">{{selectedDateText || '未选择'}} {{selectedStartTime}}</text>
+            </view>
+            <view class="summary-row">
+              <text class="summary-label">诊疗项目</text>
+              <text class="summary-value">{{serviceName || '未选择'}}</text>
+            </view>
+          </view>
+          <view class="summary-foot">
+            <view class="hint-line">{{summaryText}}</view>
+            <view class="notice summary-status {{submitDisabled ? '' : 'notice-teal'}}">{{submitHint}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice notice-teal mt24">{{modeNote}}</view>
+      <view class="bottom-placeholder"></view>
+    </view>
+
+    <view class="bottom-bar">
+      <button class="btn btn-ghost reset-btn" bindtap="resetForm">重置</button>
+      <button
+        class="btn btn-primary flex1 {{submitDisabled ? 'btn-disabled' : ''}}"
+        loading="{{submitting}}"
+        disabled="{{submitting}}"
+        bindtap="submit"
+      >{{submitLabel}}</button>
+    </view>
+  </block>
+
+  <!-- 诊疗项目选择弹层 -->
+  <view wx:if="{{showServicePicker}}" class="modal-mask" bindtap="closeServicePicker">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">选择诊疗项目</view>
+      <view class="modal-close-x" bindtap="closeServicePicker"><view class="ico ico-x ico-xs"></view></view>
+      <scroll-view class="sheet-body" scroll-y>
+        <view wx:for="{{serviceGroups}}" wx:key="category" class="service-group">
+          <view class="service-group-title">{{item.category}}</view>
+          <view
+            wx:for="{{item.items}}"
+            wx:for-item="service"
+            wx:key="id"
+            class="service-row {{service.id === selectedServiceId ? 'service-row-active' : ''}}"
+            data-id="{{service.id}}"
+            bindtap="onServiceTap"
+          >
+            <view class="flex1">
+              <view class="service-row-name">{{service.name}}
+                <text wx:if="{{service.isHighRisk}}" class="tag tag-orange service-tag">高风险</text>
+              </view>
+              <view class="hint-line mt4">参考时长约 {{service.durationMin}} 分钟 / {{service.unit}}</view>
+            </view>
+            <view class="service-row-price"><text class="price">{{service.priceText}}</text></view>
+          </view>
+        </view>
+        <empty-state wx:if="{{!serviceGroups.length}}" text="暂无可预约项目" hint="请稍后再试或联系前台"></empty-state>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 患者搜索弹层 -->
+  <view wx:if="{{showPatientPicker}}" class="modal-mask" bindtap="closePatientPicker">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">选择患者</view>
+      <view class="modal-close-x" bindtap="closePatientPicker"><view class="ico ico-x ico-xs"></view></view>
+      <view class="search-bar">
+        <view class="input-box search-box">
+          <view class="ico ico-search ico-xs"></view>
+          <input
+            class="modal-input-field"
+            value="{{patientKeyword}}"
+            placeholder="输入姓名或手机号搜索"
+            placeholder-class="input-placeholder"
+            confirm-type="search"
+            bindinput="onPatientKeywordInput"
+            bindconfirm="searchPatients"
+          />
+        </view>
+        <view class="btn btn-primary btn-sm" bindtap="searchPatients">搜索</view>
+      </view>
+      <scroll-view class="sheet-body" scroll-y>
+        <view wx:if="{{patientLoading}}" class="loading-more">正在加载患者...</view>
+        <block wx:elif="{{patients.length}}">
+          <view
+            wx:for="{{patients}}"
+            wx:key="id"
+            class="patient-row"
+            data-id="{{item.id}}"
+            bindtap="selectPatient"
+          >
+            <view class="avatar avatar-sm">{{item.initial}}</view>
+            <view class="flex1">
+              <view class="patient-name">{{item.name}}<text class="patient-meta">{{item.genderText}} · {{item.ageText}}</text></view>
+              <view class="patient-sub">{{item.phoneMasked}} · {{item.storeName}}</view>
+            </view>
+            <view wx:if="{{item.allergyText}}" class="tag tag-red">过敏</view>
+            <view class="chev"></view>
+          </view>
+        </block>
+        <empty-state wx:else text="没有找到患者" hint="可更换关键词，或先到「患者建档」创建档案"></empty-state>
+      </scroll-view>
+    </view>
+  </view>
+</view>

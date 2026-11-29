@@ -1,0 +1,59 @@
+<view class="page bill-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">{{isPatient ? '我的缴费记录' : '收费单管理'}}</view>
+        <view class="hero-sub">{{summaryText}}</view>
+      </view>
+      <view wx:if="{{isFront}}" class="hero-action" bindtap="goCreate">
+        <view class="ico ico-plus ico-xs"></view>
+        <text>开单</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bill-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{item.key === activeTab ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+    <view wx:if="{{noteText}}" class="bill-note">{{noteText}}</view>
+  </view>
+
+  <view class="container bill-body">
+    <view wx:if="{{loading}}" class="panel loading-block">
+      <text class="muted">正在加载收费单…</text>
+    </view>
+
+    <block wx:elif="{{list.length}}">
+      <view class="panel">
+        <view wx:for="{{list}}" wx:key="id" class="row-item" data-id="{{item.id}}" bindtap="openDetail">
+          <view class="row-main">
+            <view class="row-title-row">
+              <text class="row-title num">{{item.no}}</text>
+              <status-tag value="{{item.status}}" kind="bill"></status-tag>
+            </view>
+            <view class="row-sub">{{item.typeLabel}} · {{item.storeText}} · <text class="num">{{item.dateText}}</text></view>
+            <view wx:if="{{isStaff}}" class="row-sub">患者 {{item.patientText}}</view>
+            <view class="row-sub">{{item.itemText}}<text wx:if="{{item.discountText}}"> · 优惠 {{item.discountText}} 元</text></view>
+            <view wx:if="{{item.paidText}}" class="row-sub">{{item.paidText}}</view>
+            <view wx:if="{{item.planTitle}}" class="row-sub ellipsis">关联方案 {{item.planTitle}}</view>
+          </view>
+          <view class="row-side">
+            <view class="row-side-label">应付金额</view>
+            <view class="row-side-amount"><text class="price">{{item.payableText}}</text></view>
+          </view>
+          <view class="chev"></view>
+        </view>
+      </view>
+      <view class="loading-more">{{hasMore ? '上拉加载更多' : '没有更多收费单了'}}</view>
+    </block>
+
+    <empty-state wx:else text="{{emptyText}}" hint="{{emptyHint}}"></empty-state>
+  </view>
+</view>

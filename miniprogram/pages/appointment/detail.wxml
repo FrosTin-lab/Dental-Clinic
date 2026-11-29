@@ -1,0 +1,197 @@
+<view class="page appt-detail-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="panel">
+      <view class="panel-empty">正在加载预约详情...</view>
+    </view>
+  </view>
+
+  <block wx:elif="{{appointment}}">
+    <view class="hero appt-hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-eyebrow">预约时间</view>
+          <view class="hero-name">{{appointment.dateText}}</view>
+          <view class="hero-sub appt-hero-time"><text class="num">{{appointment.timeText}}</text> · {{appointment.periodLabel}}</view>
+        </view>
+        <status-tag value="{{appointment.status}}" kind="appointment"></status-tag>
+      </view>
+      <view class="appt-meta">
+        <view class="appt-meta-item">
+          <text class="appt-meta-label">预约编号</text>
+          <text class="appt-meta-value num">{{appointment.no}}</text>
+        </view>
+        <view class="appt-meta-item">
+          <text class="appt-meta-label">预约类型</text>
+          <text class="appt-meta-value">{{appointment.typeLabel}}</text>
+        </view>
+      </view>
+      <view wx:if="{{statusHint}}" class="hint-line appt-hero-hint">{{statusHint}}</view>
+    </view>
+
+    <view class="container appt-detail-body">
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">就诊信息</view>
+        </view>
+        <view class="panel">
+          <view class="info-row">
+            <text class="info-label">牙医</text>
+            <view class="info-value">{{appointment.doctorName}}<text wx:if="{{appointment.doctorTitle}}" class="info-sub"> · {{appointment.doctorTitle}}</text></view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">门店</text>
+            <view class="info-value">{{appointment.storeName}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">牙椅</text>
+            <view class="info-value">{{appointment.chairText}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">预约类型</text>
+            <view class="info-value">{{appointment.typeLabel}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">就诊事由</text>
+            <view class="info-value">{{appointment.reasonText}}</view>
+          </view>
+          <view wx:if="{{appointment.planTitle}}" class="info-row info-row-link" bindtap="openPlan">
+            <text class="info-label">关联方案</text>
+            <view class="info-value info-link">{{appointment.planTitle}}<view class="chev chev-brand"></view></view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">预约来源</text>
+            <view class="info-value">{{appointment.sourceLabel}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">提交时间</text>
+            <view class="info-value">{{appointment.createdText}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">患者信息</view>
+        </view>
+        <view class="panel">
+          <view class="info-row">
+            <text class="info-label">姓名</text>
+            <view class="info-value">{{appointment.patientName}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">性别 / 年龄</text>
+            <view class="info-value">{{appointment.genderText}} {{appointment.ageText}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">手机号</text>
+            <view class="info-value num">{{appointment.phoneText}}</view>
+          </view>
+          <view class="info-row">
+            <text class="info-label">过敏史</text>
+            <view class="info-value {{appointment.allergyText === '无特殊过敏' ? '' : 'danger'}}">{{appointment.allergyText}}</view>
+          </view>
+          <view wx:if="{{appointment.visitId}}" class="info-row info-row-link" bindtap="openRecord">
+            <text class="info-label">就诊记录</text>
+            <view class="info-value info-link">查看本次病历<view class="chev chev-brand"></view></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{appointment.hasTimeline}}" class="section">
+        <view class="section-head">
+          <view class="section-title">就诊进度</view>
+        </view>
+        <view class="panel">
+          <view class="timeline-body">
+            <view class="timeline-item">
+              <view class="timeline-dot"></view>
+              <view class="timeline-title">预约创建</view>
+              <view class="timeline-time">{{appointment.createdText}}</view>
+            </view>
+            <view wx:if="{{appointment.checkedInText}}" class="timeline-item">
+              <view class="timeline-dot"></view>
+              <view class="timeline-title">到店签到</view>
+              <view class="timeline-time">{{appointment.checkedInText}}</view>
+            </view>
+            <view wx:if="{{appointment.inProgressText}}" class="timeline-item">
+              <view class="timeline-dot"></view>
+              <view class="timeline-title">开始就诊</view>
+              <view class="timeline-time">{{appointment.inProgressText}}</view>
+            </view>
+            <view wx:if="{{appointment.completedText}}" class="timeline-item">
+              <view class="timeline-dot"></view>
+              <view class="timeline-title">就诊完成</view>
+              <view class="timeline-time">{{appointment.completedText}}</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">取消与改约规则</view>
+        </view>
+        <view class="panel">
+          <view class="rule-body">
+            <view class="rule-text">距预约开始 {{cancelLimitHours}} 小时以上可在小程序内取消或联系前台改约；不足 {{cancelLimitHours}} 小时请联系门店前台协助处理。</view>
+            <view class="notice mt16">{{isPatient ? '如已到店，请向前台出示预约编号完成签到。' : '前台/管理者可确认、签到、改约、取消或标记未到；牙医可确认并开始就诊。'}}</view>
+            <view wx:if="{{cancelHint}}" class="notice notice-red mt12">{{cancelHint}}</view>
+            <view wx:if="{{appointment.cancelReasonText}}" class="cancel-reason">
+              <text class="muted">取消原因：</text>
+              <text class="ink strong">{{appointment.cancelReasonText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{showAnyAction}}" class="bottom-placeholder"></view>
+    </view>
+  </block>
+</view>
+
+<view wx:if="{{showAnyAction && !loading}}" class="bottom-bar action-bar">
+  <button
+    wx:if="{{showCancelBtn}}"
+    class="btn btn-ghost action-btn {{cancelDisabled ? 'btn-disabled' : ''}}"
+    disabled="{{cancelDisabled}}"
+    bindtap="cancel"
+  >{{isPatient ? '取消预约' : '取消'}}</button>
+  <button wx:if="{{showRescheduleBtn}}" class="btn btn-ghost action-btn" bindtap="openReschedule">改约</button>
+  <button
+    wx:if="{{showNoShowBtn}}"
+    class="btn btn-ghost action-btn {{noShowDisabled ? 'btn-disabled' : ''}}"
+    disabled="{{noShowDisabled}}"
+    bindtap="noShow"
+  >未到</button>
+  <button wx:if="{{showCheckinBtn}}" class="btn btn-soft action-btn" bindtap="checkin">签到</button>
+  <button wx:if="{{showConfirmBtn}}" class="btn btn-primary action-btn" bindtap="confirm">确认</button>
+  <button wx:if="{{showVisitBtn}}" class="btn btn-primary action-btn" bindtap="startVisit">{{visitBtnLabel}}</button>
+</view>
+
+<view wx:if="{{showReschedule}}" class="modal-mask" bindtap="closeReschedule">
+  <view class="modal-card" catchtap="noop">
+    <view class="modal-title">改约时间</view>
+    <view class="modal-close-x" bindtap="closeReschedule"><view class="ico ico-x ico-xs"></view></view>
+    <view class="modal-desc">当前预约：{{appointment.dateText}} {{appointment.timeText}} · {{appointment.doctorName}}</view>
+    <scroll-view class="sheet-body" scroll-y>
+      <view wx:if="{{resLoading}}" class="loading-more">正在查询可约时段...</view>
+      <block wx:else>
+        <date-strip wx:if="{{resDays.length}}" dates="{{resDays}}" value="{{resSelectedDate}}" bindchange="onResDateChange"></date-strip>
+        <view class="slot-head">
+          <view class="slot-date">{{resDateText || '选择日期'}}</view>
+          <view class="slot-tip">点击可约时段</view>
+        </view>
+        <slot-picker slots="{{resSlots}}" value="{{resStartTime}}" bindselect="onResSlotSelect"></slot-picker>
+      </block>
+    </scroll-view>
+    <view class="modal-actions">
+      <button class="modal-btn" bindtap="closeReschedule">取消</button>
+      <button
+        class="modal-btn primary {{resSubmitting ? 'btn-disabled' : ''}}"
+        loading="{{resSubmitting}}"
+        disabled="{{resSubmitting}}"
+        bindtap="confirmReschedule"
+      >确认改约</button>
+    </view>
+  </view>
+</view>

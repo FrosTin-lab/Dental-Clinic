@@ -1,0 +1,20 @@
+<view wx:if="{{groups.length}}" class="slot-wrap">
+  <view wx:for="{{groups}}" wx:key="period" class="slot-group">
+    <view class="slot-title">{{item.label}}</view>
+    <view class="slot-grid">
+      <view
+        wx:for="{{item.items}}"
+        wx:for-item="slot"
+        wx:key="startTime"
+        class="slot {{slot.status}} {{slot.startTime === value ? 'slot-active' : ''}}"
+        data-start="{{slot.startTime}}"
+        data-status="{{slot.status}}"
+        bindtap="onSelect"
+      >
+        <view class="slot-time">{{slot.startTime}}</view>
+        <view class="slot-label">{{slot.label}}</view>
+      </view>
+    </view>
+  </view>
+</view>
+<view wx:else class="slot-empty">当天暂无可预约时段</view>

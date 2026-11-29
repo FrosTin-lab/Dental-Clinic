@@ -1,0 +1,103 @@
+<scroll-view
+  class="queue-scroll"
+  scroll-y
+  refresher-enabled
+  refresher-triggered="{{refreshing}}"
+  bindrefresherrefresh="onPullRefresh"
+>
+  <view class="page queue-page">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-name">今日就诊队列</view>
+          <view class="hero-sub">
+            {{dateText || '今日'}}
+            <text wx:if="{{lastUpdated}}"> · 更新于 {{lastUpdated}}</text>
+          </view>
+        </view>
+        <view class="hero-action" bindtap="manualRefresh">
+          <view class="ico ico-swap ico-xs"></view>
+          <text>刷新</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="container">
+      <view wx:if="{{countItems.length}}" class="stat-grid">
+        <stat-card
+          wx:for="{{countItems}}"
+          wx:key="label"
+          label="{{item.label}}"
+          value="{{item.value}}"
+          tone="{{index === 0 ? 'teal' : ''}}"
+        />
+      </view>
+
+      <view wx:if="{{autoStopped}}" class="notice notice-red mt20">
+        自动刷新已暂停，请点击右上角刷新重试。
+      </view>
+
+      <view wx:if="{{loading}}" class="panel loading-card">
+        <text class="muted">正在加载今日队列...</text>
+      </view>
+
+      <block wx:elif="{{groups.length}}">
+        <view wx:for="{{groups}}" wx:key="key" class="section">
+          <view class="section-head">
+            <view class="section-title">{{item.title}}</view>
+            <view class="section-sub">{{item.items.length}} 人 · {{item.hint}}</view>
+          </view>
+          <view class="panel">
+            <view
+              wx:for="{{item.items}}"
+              wx:for-item="row"
+              wx:key="id"
+              class="queue-row"
+            >
+              <view class="queue-no {{row.isInProgress ? 'queue-no-active' : ''}} num">{{row.queueNo}}</view>
+              <view class="queue-main">
+                <view class="queue-name">
+                  {{row.patientName}}
+                  <text wx:if="{{row.allergyWarning}}" class="tag tag-red">过敏</text>
+                </view>
+                <view class="queue-line"><text class="num">{{row.timeRange}}</text> · {{row.doctorText}}</view>
+                <view wx:if="{{row.allergyWarning}}" class="queue-line danger">过敏史：{{row.allergyWarning}}</view>
+                <view wx:if="{{row.no}}" class="queue-line">单号 {{row.no}}</view>
+              </view>
+              <view class="queue-side">
+                <status-tag value="{{row.status}}" kind="appointment"></status-tag>
+                <view
+                  wx:if="{{row.canCheckin}}"
+                  class="btn btn-primary btn-xs queue-btn"
+                  data-id="{{row.id}}"
+                  catchtap="checkin"
+                >{{checkingId === row.id ? '签到中' : '签到'}}</view>
+                <view
+                  wx:elif="{{row.isCheckedIn}}"
+                  class="btn btn-soft btn-xs queue-btn"
+                  data-name="{{row.patientName}}"
+                  catchtap="remind"
+                >请到诊室</view>
+                <view
+                  class="btn btn-ghost btn-xs queue-btn"
+                  data-id="{{row.id}}"
+                  catchtap="openDetail"
+                >详情</view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <empty-state
+        wx:else
+        text="今天还没有候诊患者"
+        hint="患者在预约时间到店后，点击「签到」即可进入队列"
+      ></empty-state>
+
+      <view class="notice notice-teal mt24">
+        队列每 30 秒自动刷新，也可下拉或点击右上角手动刷新；签到后请引导患者到诊室候诊。
+      </view>
+    </view>
+  </view>
+</scroll-view>

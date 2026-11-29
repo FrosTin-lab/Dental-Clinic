@@ -1,0 +1,157 @@
+<view class="page finance-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">财务日结</view>
+        <view class="hero-sub">{{dateRangeText}} · {{storeName}}</view>
+      </view>
+      <view class="tag tag-teal">已结算 {{totalsView.count || 0}} 单</view>
+    </view>
+  </view>
+
+  <view class="fin-filter">
+    <view class="filter-line">
+      <picker mode="date" value="{{dateFrom}}" bindchange="onFromChange">
+        <view class="date-pick">
+          <view class="ico ico-calendar ico-xs"></view>
+          <text class="num">{{dateFrom}}</text>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+      <text class="date-sep">至</text>
+      <picker mode="date" value="{{dateTo}}" bindchange="onToChange">
+        <view class="date-pick">
+          <view class="ico ico-calendar ico-xs"></view>
+          <text class="num">{{dateTo}}</text>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="filter-line">
+      <view class="filter-item {{round.value === 7 ? 'active' : ''}}" data-value="7" data-label="近7天" bindtap="quickRange">近7天</view>
+      <view class="filter-item {{round.value === 30 ? 'active' : ''}}" data-value="30" data-label="近30天" bindtap="quickRange">近30天</view>
+      <view class="filter-item {{round.value === 0 ? 'active' : ''}}" data-value="0" data-label="本月" bindtap="quickRange">本月</view>
+    </view>
+    <scroll-view class="store-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="store-scroll-inner">
+        <view
+          wx:for="{{stores}}"
+          wx:key="id"
+          class="filter-item store-chip {{storeId === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="pickStore"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+    <view class="tabs status-tabs">
+      <view
+        wx:for="{{statusTabs}}"
+        wx:key="key"
+        class="tab {{statusFilter === item.key ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchStatus"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在汇总财务数据…</text>
+    </view>
+
+    <block wx:else>
+      <view class="card summary-card">
+        <view class="summary-label">已收金额 · 区间内已结算</view>
+        <view class="summary-value price price-lg">{{totalsView.revenueText}}</view>
+        <view class="summary-kv">
+          <view class="kv-row">
+            <text class="kv-label">冲正金额</text>
+            <text class="kv-value danger">¥{{totalsView.reversalText}}</text>
+          </view>
+          <view class="kv-row">
+            <text class="kv-label">待收金额</text>
+            <text class="kv-value warning">¥{{totalsView.pendingText}}<text class="kv-extra"> · {{totalsView.pendingCount || 0}} 张未支付</text></text>
+          </view>
+          <view class="kv-row">
+            <text class="kv-label">已结算单数</text>
+            <text class="kv-value ink">{{totalsView.count || 0}} 笔<text class="kv-extra"> · 含冲正单</text></text>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">按支付方式汇总</view>
+          <text class="t-xs muted">线下收款</text>
+        </view>
+        <view class="panel">
+          <block wx:if="{{byMethods.length}}">
+            <view wx:for="{{byMethods}}" wx:key="method" class="method-row">
+              <view class="method-line">
+                <text class="method-name flex1">{{item.label}}</text>
+                <text class="t-xs muted">{{item.count}} 笔</text>
+                <text class="price method-amount">{{item.amountText}}</text>
+              </view>
+              <view class="compare-track">
+                <view class="compare-bar" style="width: {{item.width}}%;"></view>
+              </view>
+            </view>
+          </block>
+          <empty-state wx:else text="该区间暂无已结算收款" hint="收款后按现金/微信/支付宝/刷卡自动汇总"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">按日汇总</view>
+          <text class="t-xs muted">最近日期在前</text>
+        </view>
+        <view class="panel">
+          <block wx:if="{{dailyRows.length}}">
+            <view wx:for="{{dailyRows}}" wx:key="date" class="daily-row">
+              <view class="daily-main">
+                <view class="daily-date num">{{item.dateText}}</view>
+                <view class="t-xs muted">{{item.count}} 笔</view>
+              </view>
+              <text class="price daily-amount">{{item.revenueText}}</text>
+            </view>
+          </block>
+          <empty-state wx:else text="该区间暂无日结数据" hint="切换到有收款记录的日期范围"></empty-state>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">收费单据</view>
+          <text class="t-xs muted">{{total}} 张</text>
+        </view>
+        <view class="panel">
+          <view wx:if="{{!list.length}}">
+            <empty-state text="没有符合条件的收费单" hint="调整日期、状态或门店筛选试试"></empty-state>
+          </view>
+          <view wx:for="{{list}}" wx:key="id" class="bill-row" data-id="{{item.id}}" bindtap="openBill">
+            <view class="bill-main">
+              <view class="bill-top">
+                <text class="bill-patient">{{item.patientName}}</text>
+                <text class="tag {{item.isReversal ? 'tag-red' : 'tag-teal'}}">{{item.typeLabel}}</text>
+                <status-tag value="{{item.status}}" kind="bill"></status-tag>
+              </view>
+              <view class="bill-sub">{{item.no}}{{item.storeName ? ' · ' + item.storeName : ''}}</view>
+              <view class="bill-sub">{{item.createdText}}{{item.paidText ? ' · 收款 ' + item.paidText : ''}}{{item.itemCount ? ' · ' + item.itemCount + ' 项' : ''}}</view>
+            </view>
+            <view class="bill-side">
+              <text class="bill-amount num {{item.isReversal ? 'danger' : ''}}">{{item.amountText}}</text>
+              <view class="chev"></view>
+            </view>
+          </view>
+          <view wx:if="{{list.length}}" class="loading-more">{{hasMore ? '上拉加载更多' : '已显示全部'}}</view>
+        </view>
+      </view>
+
+      <view class="notice notice-row mt24">
+        <view class="ico ico-credit-card ico-sm"></view>
+        <text class="flex1">收费单详情页支持管理者对已支付单据执行冲正，冲正会生成红字收费单并通知患者。</text>
+      </view>
+    </block>
+  </view>
+</view>

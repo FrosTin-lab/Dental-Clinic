@@ -1,0 +1,96 @@
+/* 账号管理：白底页头 + 筛选区 + 紧凑账号列表 + 底部弹层表单 */
+.staff-page { padding-bottom: 60rpx; }
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+/* 筛选区 */
+.staff-filter {
+  background: #ffffff;
+  border-bottom: 2rpx solid #e9ebef;
+  padding: 6rpx 32rpx 20rpx;
+}
+.filter-row { display: flex; gap: 14rpx; margin-top: 16rpx; }
+.filter-picker { flex: 1; }
+.filter-row .filter-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  height: 64rpx;
+  padding: 0 20rpx;
+  font-size: 23rpx;
+}
+.filter-row .filter-item .chev { width: 10rpx; height: 10rpx; border-width: 2rpx; }
+.search-row { display: flex; align-items: center; gap: 14rpx; margin-top: 14rpx; }
+.search-box {
+  flex: 1;
+  min-height: 64rpx;
+  height: 64rpx;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+}
+.search-input {
+  flex: 1;
+  min-height: 48rpx;
+  font-size: 25rpx;
+  color: #0f172a;
+}
+.search-btn { flex-shrink: 0; height: 64rpx; }
+
+/* 账号列表 */
+.staff-body { margin-top: 24rpx; }
+.loading-card { padding: 60rpx; text-align: center; }
+.staff-row {
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.staff-row:last-child { border-bottom: none; }
+.staff-top { display: flex; align-items: flex-start; gap: 16rpx; }
+.staff-avatar { background: #edf3f1; color: #0b5549; }
+.staff-avatar-off { background: #f2f4f7; color: #98a2b3; }
+.staff-main { min-width: 0; }
+.staff-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.staff-name { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.staff-sub { font-size: 22rpx; color: #98a2b3; margin-top: 4rpx; line-height: 1.5; }
+.staff-status { flex-shrink: 0; }
+.staff-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 28rpx;
+  margin-top: 12rpx;
+}
+.staff-action { font-size: 23rpx; color: #0f6b5c; padding: 4rpx 0; }
+.staff-action:active { opacity: 0.6; }
+.staff-action.danger { color: #b42318; }
+.staff-action.success { color: #067647; }
+
+/* 弹层 */
+.modal-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.modal-sheet .modal-title { padding-right: 60rpx; margin-bottom: 20rpx; }
+.modal-body { height: 56vh; }
+
+/* 选择器值 */
+.picker-box {
+  flex: 1;
+  min-height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10rpx;
+  font-size: 28rpx;
+  color: #0f172a;
+}

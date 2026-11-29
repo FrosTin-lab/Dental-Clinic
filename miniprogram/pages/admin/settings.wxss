@@ -1,0 +1,145 @@
+/* 基础配置：白底页头 + 下划线分区 + 面板列表 / 表单 + 底部弹层 */
+.settings-page { padding-bottom: 60rpx; }
+
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 18rpx;
+}
+
+/* 页内主分区 */
+.settings-filter {
+  background: #ffffff;
+  border-bottom: 2rpx solid #e9ebef;
+  padding: 6rpx 32rpx 0;
+}
+
+.loading-card { padding: 60rpx; text-align: center; }
+
+/* 门店 */
+.store-row {
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.store-row:last-child { border-bottom: none; }
+.store-head { display: flex; align-items: flex-start; gap: 20rpx; }
+.store-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.store-name { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.store-line {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #98a2b3;
+  min-width: 0;
+}
+.store-line .ico { flex-shrink: 0; }
+.store-line text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.store-intro {
+  font-size: 22rpx;
+  color: #667085;
+  line-height: 1.6;
+  margin-top: 6rpx;
+}
+.store-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14rpx;
+  flex-shrink: 0;
+}
+
+/* 诊疗项目 */
+.service-row {
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.service-row:last-child { border-bottom: none; }
+.service-head { display: flex; align-items: flex-start; gap: 16rpx; }
+.service-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.service-name { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.service-meta { font-size: 22rpx; color: #98a2b3; margin-top: 6rpx; line-height: 1.5; }
+.service-price { flex-shrink: 0; font-size: 30rpx; }
+
+/* 行内文字操作 */
+.row-action { font-size: 23rpx; color: #0f6b5c; padding: 4rpx 0; }
+.row-action:active { opacity: 0.6; }
+.row-action.danger { color: #b42318; }
+.row-action.success { color: #067647; }
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28rpx;
+  margin-top: 12rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+
+/* 牙椅 */
+.chair-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.chair-row:last-child { border-bottom: none; }
+.chair-name { font-size: 27rpx; color: #0f172a; }
+
+/* 预约规则表单 */
+.time-range {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14rpx;
+}
+.time-value {
+  font-size: 27rpx;
+  color: #0f172a;
+  border: 2rpx solid #e4e7ec;
+  border-radius: 10rpx;
+  padding: 6rpx 16rpx;
+  line-height: 1.4;
+}
+.time-sep { font-size: 22rpx; color: #98a2b3; }
+.switch-wrap { display: flex; justify-content: flex-end; }
+
+/* 弹层 */
+.modal-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+.modal-sheet .modal-title { padding-right: 60rpx; margin-bottom: 20rpx; }
+.modal-body { height: 56vh; }
+
+/* 选择器值 */
+.picker-box {
+  flex: 1;
+  min-height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10rpx;
+  font-size: 28rpx;
+  color: #0f172a;
+}

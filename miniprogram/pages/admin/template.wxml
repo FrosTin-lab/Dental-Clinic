@@ -1,0 +1,219 @@
+<view class="page template-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">排班模板</view>
+        <view class="hero-sub">按门店 / 牙医维护每周固定出诊时段</view>
+      </view>
+      <view class="hero-action" bindtap="navRoster">值班表<view class="chev"></view></view>
+    </view>
+    <view class="btn-row hero-actions">
+      <view class="btn btn-ghost btn-sm" bindtap="openGenerate">
+        <view class="ico ico-calendar-check ico-xs"></view>生成值班表
+      </view>
+      <view class="btn btn-primary btn-sm" bindtap="openCreate">
+        <view class="ico ico-plus ico-xs ico-white"></view>新建模板
+      </view>
+    </view>
+    <view class="hero-meta">
+      <text class="tag tag-gray">共 {{totalTemplates}} 个启用时段</text>
+    </view>
+  </view>
+
+  <view class="container template-body">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在加载排班模板...</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!groups.length}}" class="panel">
+        <empty-state text="还没有排班模板" hint="先为牙医添加每周固定出诊时段，再一键生成值班表">
+          <view class="btn btn-primary btn-sm mt20" bindtap="openCreate">新建第一个模板</view>
+        </empty-state>
+      </view>
+
+      <view wx:for="{{groups}}" wx:key="storeId" class="card store-card">
+        <view class="card-head">
+          <view class="card-title">{{item.storeName}}</view>
+          <view class="card-extra">{{item.doctorCount}} 位牙医</view>
+        </view>
+
+        <view wx:for="{{item.doctors}}" wx:for-item="doc" wx:key="doctorId" class="doctor-block">
+          <view class="doctor-head">
+            <view class="doctor-name">
+              <text class="strong ink">{{doc.doctorName}}</text>
+              <text class="t-xs muted">{{doc.doctorTitle}}</text>
+            </view>
+            <text class="t-xs muted">{{doc.count}} 个时段</text>
+          </view>
+
+          <view class="week-table">
+            <view class="week-row week-head">
+              <view class="week-cell week-day">星期</view>
+              <view class="week-cell">上午</view>
+              <view class="week-cell">下午</view>
+            </view>
+            <view wx:for="{{doc.rows}}" wx:for-item="row" wx:key="weekday" class="week-row">
+              <view class="week-cell week-day">{{row.weekdayLabel}}</view>
+              <view class="week-cell">
+                <view
+                  wx:if="{{row.am}}"
+                  class="slot-cell"
+                  data-id="{{row.am.id}}"
+                  data-weekday="{{row.weekday}}"
+                  data-period="AM"
+                  data-doctorid="{{doc.doctorId}}"
+                  bindtap="openCell"
+                >
+                  <view class="slot-time">{{row.am.timeText}}</view>
+                  <view class="slot-meta">{{row.am.slotText}}</view>
+                </view>
+                <view
+                  wx:else
+                  class="slot-add"
+                  data-weekday="{{row.weekday}}"
+                  data-period="AM"
+                  data-doctorid="{{doc.doctorId}}"
+                  bindtap="openCell"
+                >
+                  <view class="ico ico-plus ico-xs"></view>
+                  <text>添加</text>
+                </view>
+              </view>
+              <view class="week-cell">
+                <view
+                  wx:if="{{row.pm}}"
+                  class="slot-cell"
+                  data-id="{{row.pm.id}}"
+                  data-weekday="{{row.weekday}}"
+                  data-period="PM"
+                  data-doctorid="{{doc.doctorId}}"
+                  bindtap="openCell"
+                >
+                  <view class="slot-time">{{row.pm.timeText}}</view>
+                  <view class="slot-meta">{{row.pm.slotText}}</view>
+                </view>
+                <view
+                  wx:else
+                  class="slot-add"
+                  data-weekday="{{row.weekday}}"
+                  data-period="PM"
+                  data-doctorid="{{doc.doctorId}}"
+                  bindtap="openCell"
+                >
+                  <view class="ico ico-plus ico-xs"></view>
+                  <text>添加</text>
+                </view>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice notice-teal mt20">模板只描述“固定周几出诊”，修改模板不会改变已生成的值班表；删除模板为软停用，不影响历史班次。</view>
+    </block>
+  </view>
+
+  <!-- 新建 / 编辑模板 -->
+  <view wx:if="{{editor.show}}" class="modal-mask" bindtap="closeEditor">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">{{editor.mode === 'edit' ? '编辑排班模板' : '新建排班模板'}}</view>
+      <view class="modal-close-x" bindtap="closeEditor">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <scroll-view scroll-y class="modal-body">
+        <view class="field">
+          <text class="field-label">牙医<text class="required">*</text></text>
+          <picker class="flex1" mode="selector" range="{{doctors}}" range-key="label" value="{{editor.doctorIndex}}" bindchange="onDoctorChange">
+            <view class="picker-box">{{editor.doctorLabel || '请选择牙医'}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">门店</text>
+          <view class="field-value">{{editor.storeName || '跟随牙医归属门店'}}</view>
+        </view>
+        <view class="field">
+          <text class="field-label">星期</text>
+          <picker class="flex1" mode="selector" range="{{weekdayOptions}}" range-key="label" value="{{editor.weekdayIndex}}" bindchange="onWeekdayChange">
+            <view class="picker-box">{{editor.weekdayLabel}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">上午 / 下午</text>
+          <picker class="flex1" mode="selector" range="{{periodOptions}}" range-key="label" value="{{editor.periodIndex}}" bindchange="onPeriodChange">
+            <view class="picker-box">{{editor.periodLabel}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">开始时间</text>
+          <picker class="flex1" mode="time" value="{{editor.startTime}}" bindchange="onStartTimeChange">
+            <view class="picker-box"><text class="num">{{editor.startTime}}</text><view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">结束时间</text>
+          <picker class="flex1" mode="time" value="{{editor.endTime}}" bindchange="onEndTimeChange">
+            <view class="picker-box"><text class="num">{{editor.endTime}}</text><view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">时段粒度</text>
+          <picker class="flex1" mode="selector" range="{{slotOptions}}" range-key="label" value="{{editor.slotIndex}}" bindchange="onSlotChange">
+            <view class="picker-box">{{editor.slotLabel}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">生效开始</text>
+          <picker class="flex1" mode="date" value="{{editor.effectiveFrom}}" bindchange="onEffectiveFromChange">
+            <view class="picker-box"><text class="num">{{editor.effectiveFrom}}</text><view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">生效结束</text>
+          <picker class="flex1" mode="date" value="{{editor.effectiveTo}}" bindchange="onEffectiveToChange">
+            <view class="picker-box"><text class="num">{{editor.effectiveTo}}</text><view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="notice notice-teal mt16">同一牙医同一天同一时段只能有一个模板；生成值班表时按模板逐日排班。</view>
+      </scroll-view>
+      <view class="modal-actions">
+        <button wx:if="{{editor.mode === 'edit'}}" class="modal-btn danger" bindtap="disableTemplate">停用模板</button>
+        <view class="modal-btn" bindtap="closeEditor">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveTemplate">{{submitting ? '保存中...' : '保存模板'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生成值班表 -->
+  <view wx:if="{{generateModal.show}}" class="modal-mask" bindtap="closeGenerate">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">生成值班表</view>
+      <view class="modal-close-x" bindtap="closeGenerate">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <view class="field">
+        <text class="field-label">开始日期</text>
+        <picker class="flex1" mode="date" value="{{generateModal.from}}" bindchange="onGenerateFromChange">
+          <view class="picker-box"><text class="num">{{generateModal.from}}</text><view class="chev chev-down"></view></view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">结束日期</text>
+        <picker class="flex1" mode="date" value="{{generateModal.to}}" bindchange="onGenerateToChange">
+          <view class="picker-box"><text class="num">{{generateModal.to}}</text><view class="chev chev-down"></view></view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">门店</text>
+        <picker class="flex1" mode="selector" range="{{generateModal.storeOptions}}" range-key="name" value="{{generateModal.storeIndex}}" bindchange="onGenerateStoreChange">
+          <view class="picker-box">{{generateModal.storeLabel}}<view class="chev chev-down"></view></view>
+        </picker>
+      </view>
+      <view class="notice mt16">按启用中的模板逐日生成班次，已存在的班次会自动跳过。默认生成未来 14 天。</view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeGenerate">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submitGenerate">{{submitting ? '生成中...' : '开始生成'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

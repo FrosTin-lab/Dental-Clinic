@@ -1,0 +1,56 @@
+.store-page { padding-bottom: 0; }
+.store-body { padding-top: 8rpx; }
+.store-body .section:first-child { margin-top: 24rpx; }
+
+/* ===== 页头 ===== */
+.store-hero .hero-sub .num { color: #344054; }
+.store-stats { display: flex; flex-shrink: 0; }
+.store-stat { padding: 0 24rpx; text-align: center; border-left: 2rpx solid #f0f2f5; }
+.store-stat:first-child { border-left: none; }
+.store-stat-num { font-size: 36rpx; font-weight: 700; color: #0f172a; line-height: 1.15; }
+.store-stat-label { margin-top: 4rpx; font-size: 21rpx; color: #98a2b3; }
+
+/* ===== 门店信息 ===== */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.row-item:last-child { border-bottom: none; }
+.row-item:active { background: #f8faf9; }
+.row-main { flex: 1; min-width: 0; }
+.row-label { font-size: 22rpx; color: #98a2b3; line-height: 1.4; }
+.row-value { margin-top: 4rpx; font-size: 27rpx; color: #0f172a; line-height: 1.5; word-break: break-all; }
+.row-action { flex-shrink: 0; font-size: 23rpx; color: #0f6b5c; padding: 6rpx 0 6rpx 16rpx; }
+.row-action-muted { color: #98a2b3; }
+.menu-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ===== 门店介绍 ===== */
+.intro-body { padding-top: 22rpx; }
+.intro-text { font-size: 27rpx; color: #344054; line-height: 1.8; }
+
+/* ===== 店内牙医 ===== */
+.doctor-row {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  padding: 24rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+}
+.doctor-row:last-child { border-bottom: none; }
+.doctor-row:active { background: #f8faf9; }
+.doctor-name-row { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.doctor-name { font-size: 28rpx; font-weight: 500; color: #0f172a; }
+.doctor-title { height: 36rpx; font-size: 20rpx; }
+.doctor-intro { margin-top: 6rpx; font-size: 23rpx; color: #98a2b3; line-height: 1.5; }

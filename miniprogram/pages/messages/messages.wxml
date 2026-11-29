@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="msg-head">
+    <view class="tabs">
+      <view class="tab {{!onlyUnread ? 'tab-active' : ''}}" data-value="all" bindtap="toggleFilter">全部消息</view>
+      <view class="tab {{onlyUnread ? 'tab-active' : ''}}" data-value="unread" bindtap="toggleFilter">未读<text wx:if="{{unread}}" class="tab-count">{{unread}}</text></view>
+    </view>
+    <view class="mark-all" bindtap="markAll">全部已读</view>
+  </view>
+
+  <view class="container msg-body">
+    <view wx:if="{{loading}}" class="card center msg-loading"><text class="muted">正在加载消息…</text></view>
+    <view wx:elif="{{list.length}}" class="list">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="msg-item {{item.isRead ? 'msg-read' : ''}}"
+        data-id="{{item.id}}"
+        data-read="{{item.isRead}}"
+        data-relatedtype="{{item.relatedType}}"
+        data-relatedid="{{item.relatedId}}"
+        bindtap="open"
+      >
+        <view class="msg-icon msg-tone-{{item.tone}}">
+          <view class="ico ico-{{item.icon}}"></view>
+          <view wx:if="{{!item.isRead}}" class="msg-unread-dot"></view>
+        </view>
+        <view class="flex1">
+          <view class="msg-title-row">
+            <view class="msg-title">{{item.title}}</view>
+            <view class="msg-time">{{item.timeText}}</view>
+          </view>
+          <view class="msg-content line2">{{item.content}}</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+    </view>
+    <empty-state wx:else text="暂时没有消息" hint="预约、方案、收费和排班变动的通知都会出现在这里"></empty-state>
+  </view>
+</view>

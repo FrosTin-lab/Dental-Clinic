@@ -1,0 +1,82 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/home/home",
+    "pages/messages/messages",
+    "pages/profile/profile",
+    "pages/store/detail",
+    "pages/doctor/detail",
+    "pages/booking/create",
+    "pages/appointment/list",
+    "pages/appointment/detail",
+    "pages/record/list",
+    "pages/record/detail",
+    "pages/plan/list",
+    "pages/plan/detail",
+    "pages/bill/list",
+    "pages/bill/detail",
+    "pages/patient/list",
+    "pages/patient/form",
+    "pages/patient/detail",
+    "pages/front/queue",
+    "pages/front/roster",
+    "pages/front/bill-create",
+    "pages/doc/schedule",
+    "pages/doc/request",
+    "pages/doc/visit",
+    "pages/doc/plan-form",
+    "pages/admin/dashboard",
+    "pages/admin/template",
+    "pages/admin/roster",
+    "pages/admin/requests",
+    "pages/admin/staff",
+    "pages/admin/settings",
+    "pages/admin/finance"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTitleText": "牙牙-FT",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F5F7",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#98A2B3",
+    "selectedColor": "#0F6B5C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/tabbar/home.png",
+        "selectedIconPath": "assets/tabbar/home-active.png"
+      },
+      {
+        "pagePath": "pages/messages/messages",
+        "text": "消息",
+        "iconPath": "assets/tabbar/message.png",
+        "selectedIconPath": "assets/tabbar/message-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "status-tag": "/components/status-tag/index",
+    "empty-state": "/components/empty-state/index",
+    "section-card": "/components/section-card/index",
+    "stat-card": "/components/stat-card/index",
+    "date-strip": "/components/date-strip/index",
+    "slot-picker": "/components/slot-picker/index",
+    "tooth-chart": "/components/tooth-chart/index",
+    "photo-picker": "/components/photo-picker/index"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,152 @@
+<view class="page staff-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">账号管理</view>
+        <view class="hero-sub">前台 / 牙医 / 管理者账号与权限</view>
+      </view>
+      <view class="btn btn-primary btn-sm" bindtap="openCreate">
+        <view class="ico ico-plus ico-xs ico-white"></view>新增账号
+      </view>
+    </view>
+    <view class="hero-meta">
+      <text class="tag tag-green">在职 {{activeCount}}</text>
+      <text class="tag tag-gray">停用 {{disabledCount}}</text>
+    </view>
+  </view>
+
+  <view class="staff-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{roleTabs}}"
+        wx:key="key"
+        class="tab {{roleFilter === item.key ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchRole"
+      >{{item.label}}</view>
+    </view>
+    <view class="filter-row">
+      <picker class="filter-picker" mode="selector" range="{{storeOptions}}" range-key="name" value="{{storeIndex}}" bindchange="onStoreChange">
+        <view class="filter-item">{{storeFilterLabel}}<view class="chev chev-down"></view></view>
+      </picker>
+      <picker class="filter-picker" mode="selector" range="{{statusOptions}}" range-key="label" value="{{statusIndex}}" bindchange="onStatusChange">
+        <view class="filter-item">{{statusFilterLabel}}<view class="chev chev-down"></view></view>
+      </picker>
+    </view>
+    <view class="search-row">
+      <view class="input-box search-box">
+        <view class="ico ico-search ico-xs"></view>
+        <input
+          class="search-input"
+          value="{{keyword}}"
+          placeholder="搜索姓名 / 账号 / 手机号"
+          placeholder-class="input-placeholder"
+          confirm-type="search"
+          bindinput="onKeywordInput"
+          bindconfirm="search"
+        />
+      </view>
+      <view class="btn btn-primary btn-sm search-btn" bindtap="search">搜索</view>
+    </view>
+  </view>
+
+  <view class="container staff-body">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在加载账号列表...</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!list.length}}" class="panel">
+        <empty-state text="没有匹配的账号" hint="试试调整角色、门店、状态或关键词"></empty-state>
+      </view>
+
+      <view wx:else class="panel">
+        <view wx:for="{{list}}" wx:key="id" class="staff-row">
+          <view class="staff-top">
+            <view class="avatar avatar-sm staff-avatar {{item.isActive ? '' : 'staff-avatar-off'}}">{{item.initial}}</view>
+            <view class="flex1 staff-main">
+              <view class="staff-name-row">
+                <text class="staff-name">{{item.name}}</text>
+                <text class="tag {{item.role === 'doctor' ? 'tag-teal' : item.role === 'front' ? 'tag-blue' : 'tag-purple'}}">{{item.roleName}}</text>
+                <text wx:if="{{item.isSelf}}" class="tag tag-green">当前账号</text>
+              </view>
+              <view class="staff-sub">账号 {{item.account}} · {{item.storeName}}</view>
+              <view class="staff-sub">
+                {{item.title ? item.title : '未填写职称'}}{{item.phone ? ' · ' + item.phone : ' · 未填写手机号'}}
+              </view>
+            </view>
+            <text class="tag {{item.isActive ? 'tag-green' : 'tag-gray'}} staff-status">{{item.statusText}}</text>
+          </view>
+          <view class="staff-actions">
+            <view class="staff-action" data-id="{{item.id}}" bindtap="openEdit">编辑</view>
+            <view class="staff-action {{item.isActive ? 'danger' : 'success'}}" data-id="{{item.id}}" bindtap="toggleUser">{{item.isActive ? '停用' : '启用'}}</view>
+            <view class="staff-action" data-id="{{item.id}}" bindtap="resetPassword">重置密码</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice mt20">账号密码由管理者统一分配，默认 123456；停用账号不影响历史排班、病历与收费数据，但不能再次登录。</view>
+    </block>
+  </view>
+
+  <!-- 新增 / 编辑账号 -->
+  <view wx:if="{{editor.show}}" class="modal-mask" bindtap="closeEditor">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">{{editor.mode === 'create' ? '新增账号' : '编辑账号'}}</view>
+      <view class="modal-close-x" bindtap="closeEditor">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <scroll-view scroll-y class="modal-body">
+        <view wx:if="{{editor.mode === 'create'}}" class="field">
+          <text class="field-label">账号<text class="required">*</text></text>
+          <input class="field-input" value="{{editor.account}}" placeholder="3-20 位字母/数字/下划线" placeholder-class="input-placeholder" data-field="account" bindinput="onEditorInput" />
+        </view>
+        <view wx:else class="field">
+          <text class="field-label">账号</text>
+          <view class="field-value">{{editor.account}}（不可修改）</view>
+        </view>
+        <view wx:if="{{editor.mode === 'create'}}" class="field">
+          <text class="field-label">初始密码</text>
+          <input class="field-input" value="{{editor.password}}" placeholder="默认 123456" placeholder-class="input-placeholder" data-field="password" bindinput="onEditorInput" />
+        </view>
+        <view wx:if="{{editor.mode === 'create'}}" class="field">
+          <text class="field-label">角色<text class="required">*</text></text>
+          <picker class="flex1" mode="selector" range="{{roleOptions}}" range-key="label" value="{{editor.roleIndex}}" bindchange="onEditorRoleChange">
+            <view class="picker-box">{{editor.roleLabel}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">姓名<text class="required">*</text></text>
+          <input class="field-input" value="{{editor.name}}" placeholder="真实姓名" placeholder-class="input-placeholder" data-field="name" bindinput="onEditorInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">手机号</text>
+          <input class="field-input" type="number" maxlength="20" value="{{editor.phone}}" placeholder="选填" placeholder-class="input-placeholder" data-field="phone" bindinput="onEditorInput" />
+        </view>
+        <view wx:if="{{editor.role === 'admin'}}" class="field">
+          <text class="field-label">归属门店</text>
+          <view class="field-value">连锁总部（不归属门店）</view>
+        </view>
+        <view wx:else class="field">
+          <text class="field-label">归属门店<text class="required">*</text></text>
+          <picker class="flex1" mode="selector" range="{{stores}}" range-key="name" value="{{editor.storeIndex}}" bindchange="onEditorStoreChange">
+            <view class="picker-box">{{editor.storeLabel || '请选择门店'}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">职称</text>
+          <input class="field-input" value="{{editor.title}}" placeholder="如：牙体牙髓主治医师" placeholder-class="input-placeholder" data-field="title" bindinput="onEditorInput" />
+        </view>
+        <view class="field field-block">
+          <text class="field-label">简介</text>
+          <textarea class="field-textarea" value="{{editor.intro}}" placeholder="选填，患者端医生详情展示" placeholder-class="input-placeholder" maxlength="500" data-field="intro" bindinput="onEditorInput"></textarea>
+        </view>
+        <view wx:if="{{editor.mode === 'create'}}" class="notice notice-teal mt16">新账号创建后即可用账号 + 初始密码登录；前台 / 牙医必须归属门店，管理者为连锁总部。</view>
+      </scroll-view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeEditor">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveStaff">{{submitting ? '保存中...' : '保存账号'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

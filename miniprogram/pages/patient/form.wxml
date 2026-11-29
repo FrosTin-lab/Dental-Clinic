@@ -1,0 +1,127 @@
+<view class="page patient-form-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">{{isEdit ? '编辑患者档案' : '患者建档'}}</view>
+        <view class="hero-sub">{{isEdit ? '修改后立即生效，手机号同时是患者登录账号' : '录入患者基本信息，可选择同步开通患者登录账号'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view wx:if="{{loading}}" class="panel loading-card">
+      <text class="muted">正在加载患者信息...</text>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{isEdit}}" class="notice notice-teal">
+        正在编辑 {{form.name || '患者'}} 的档案，保存后立即生效。
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">基本信息</view>
+        </view>
+        <view class="form">
+          <view class="field">
+            <view class="field-label">姓名<text class="required">*</text></view>
+            <input
+              class="field-input"
+              value="{{form.name}}"
+              data-field="name"
+              placeholder="请输入患者姓名"
+              placeholder-class="input-placeholder"
+              maxlength="20"
+              bindinput="onInput"
+            />
+          </view>
+          <view class="field">
+            <view class="field-label">性别</view>
+            <picker class="flex1" mode="selector" range="{{genderOptions}}" value="{{genderIndex}}" bindchange="onGenderChange">
+              <view class="field-value">{{genderOptions[genderIndex]}}</view>
+            </picker>
+          </view>
+          <view class="field">
+            <view class="field-label">出生日期</view>
+            <picker class="flex1" mode="date" start="1900-01-01" end="{{today}}" value="{{form.birthDate}}" bindchange="onBirthChange">
+              <view class="field-value {{form.birthDate ? '' : 'input-placeholder'}}">{{form.birthDate || '请选择出生日期'}}</view>
+            </picker>
+          </view>
+          <view class="field">
+            <view class="field-label">手机号<text class="required">*</text></view>
+            <input
+              class="field-input"
+              type="number"
+              value="{{form.phone}}"
+              data-field="phone"
+              placeholder="11 位手机号"
+              placeholder-class="input-placeholder"
+              maxlength="11"
+              bindinput="onInput"
+            />
+          </view>
+          <view class="field">
+            <view class="field-label">所属门店<text class="required">*</text></view>
+            <picker wx:if="{{isAdmin}}" class="flex1" mode="selector" range="{{storeNames}}" value="{{storeIndex}}" bindchange="onStoreChange">
+              <view class="field-value">{{storeNames[storeIndex] || '请选择门店'}}</view>
+            </picker>
+            <view wx:else class="field-value">{{storeName || '本店'}}</view>
+          </view>
+          <view class="field field-block">
+            <view class="field-label">过敏史</view>
+            <textarea
+              class="field-textarea"
+              value="{{form.allergy}}"
+              data-field="allergy"
+              placeholder="如：青霉素过敏 / 金属过敏；无则留空，接诊时医生可见"
+              placeholder-class="input-placeholder"
+              maxlength="200"
+              auto-height
+              bindinput="onInput"
+            />
+          </view>
+          <view class="field field-block">
+            <view class="field-label">病史摘要</view>
+            <textarea
+              class="field-textarea"
+              value="{{form.historySummary}}"
+              data-field="historySummary"
+              placeholder="既往病史、手术史、长期用药、全身疾病等"
+              placeholder-class="input-placeholder"
+              maxlength="500"
+              auto-height
+              bindinput="onInput"
+            />
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{!isEdit}}" class="section">
+        <view class="section-head">
+          <view class="section-title">患者登录账号</view>
+        </view>
+        <view class="form">
+          <view class="field">
+            <view class="field-label">同步开通</view>
+            <view class="flex1 switch-wrap">
+              <switch checked="{{createAccount}}" color="#0F6B5C" bindchange="onCreateAccountChange" />
+            </view>
+          </view>
+        </view>
+        <view class="hint-line mt12">
+          开通后患者可用手机号登录小程序，查看预约、病历、方案与缴费；初始密码为手机号后 6 位。也可以先不开通，之后在患者档案页开通。
+        </view>
+      </view>
+      <view wx:if="{{isEdit}}" class="notice mt20">
+        手机号同时是患者登录账号，修改后请及时告知患者。
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{!loading}}" class="bottom-placeholder"></view>
+  <view wx:if="{{!loading}}" class="bottom-bar">
+    <button class="btn btn-primary btn-block" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">
+      {{isEdit ? '保存修改' : '确认建档'}}
+    </button>
+  </view>
+</view>

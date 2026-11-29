@@ -1,0 +1,32 @@
+.slot-group + .slot-group { margin-top: 28rpx; }
+.slot-title {
+  font-size: 23rpx;
+  color: #98a2b3;
+  margin-bottom: 14rpx;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+}
+.slot-title::after { content: ""; flex: 1; height: 2rpx; background: #f0f2f5; }
+.slot-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12rpx; }
+.slot {
+  background: #ffffff;
+  border: 2rpx solid #e4e7ec;
+  border-radius: 12rpx;
+  padding: 14rpx 6rpx;
+  text-align: center;
+}
+.slot-time {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.3;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.slot-label { font-size: 19rpx; color: #98a2b3; margin-top: 2rpx; line-height: 1.3; }
+.slot-active { background: #0f6b5c; border-color: #0f6b5c; }
+.slot-active .slot-time { color: #ffffff; }
+.slot-active .slot-label { color: rgba(255, 255, 255, 0.8); }
+.slot.booked, .slot.past { background: #f9fafb; border-color: #f0f2f5; }
+.slot.booked .slot-time, .slot.past .slot-time { color: #b4bcc8; }
+.slot-empty { text-align: center; color: #98a2b3; font-size: 24rpx; padding: 40rpx 0; }

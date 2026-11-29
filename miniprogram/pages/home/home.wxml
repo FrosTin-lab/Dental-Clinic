@@ -1,0 +1,206 @@
+<view class="page home-page">
+  <view class="home-head">
+    <view class="flex1">
+      <view class="home-hello">{{greeting}}，{{user.name}}</view>
+      <view class="home-name">{{roleName}}工作台</view>
+      <view class="home-meta">
+        <text class="role-chip">{{user.title || roleName}}</text>
+        <text wx:if="{{storeName}}" class="home-store">{{storeName}}</text>
+      </view>
+      <view wx:if="{{announcement}}" class="home-announce ellipsis">{{announcement}}</view>
+    </view>
+    <view class="head-bell" bindtap="goMessages">
+      <view class="ico ico-bell"></view>
+      <view wx:if="{{unread}}" class="head-bell-dot"></view>
+    </view>
+  </view>
+
+  <view class="container home-body">
+    <view wx:if="{{loading}}" class="card home-loading">
+      <text class="muted">正在加载工作台…</text>
+    </view>
+
+    <!-- ================= 患者 ================= -->
+    <block wx:if="{{!loading && role === 'patient'}}">
+      <view wx:if="{{nextAppointment}}" class="next-card" bindtap="openAppointment" data-id="{{nextAppointment.id}}">
+        <view class="next-head">
+          <view class="next-eyebrow">下一次预约</view>
+          <status-tag value="{{nextAppointment.status}}" kind="appointment"></status-tag>
+        </view>
+        <view class="next-when">
+          <view class="next-date">{{nextAppointment.dateText}}</view>
+          <view class="next-time">{{nextAppointment.startTime}} – {{nextAppointment.endTime}}</view>
+        </view>
+        <view class="next-meta">{{nextAppointment.storeName}} · {{nextAppointment.doctorName}} {{nextAppointment.doctorTitle}}</view>
+        <view class="next-foot">
+          <text class="next-no">预约号 {{nextAppointment.no}}</text>
+          <view class="link-row">查看详情<view class="chev chev-brand"></view></view>
+        </view>
+      </view>
+      <view wx:else class="empty-next card">
+        <view class="empty-next-body">
+          <view class="t-lg strong ink">还没有即将到来的预约</view>
+          <view class="t-sm muted mt4">选择门店和牙医，几分钟就能约上</view>
+        </view>
+        <view class="btn btn-primary btn-sm empty-next-btn" data-url="/pages/booking/create" bindtap="nav">预约挂号</view>
+      </view>
+
+      <view class="stat-grid mt24">
+        <stat-card wx:for="{{statCards}}" wx:key="label" label="{{item.label}}" value="{{item.value}}" unit="{{item.unit}}" tone="{{item.tone}}" />
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">常用功能</view>
+        </view>
+        <view class="grid-3">
+          <view wx:for="{{actions}}" wx:key="label" class="tile" data-url="{{item.url}}" bindtap="nav">
+            <view class="tile-icon"><view class="ico ico-{{item.icon}} ico-brand"></view></view>
+            <view class="tile-label">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="notice notice-teal mt32">预约开始前 1 小时可在小程序内自行取消；不足 1 小时请联系前台协助处理。</view>
+    </block>
+
+    <!-- ================= 前台 ================= -->
+    <block wx:if="{{!loading && role === 'front'}}">
+      <view class="stat-grid">
+        <stat-card wx:for="{{statCards}}" wx:key="label" label="{{item.label}}" value="{{item.value}}" unit="{{item.unit}}" tone="{{item.tone}}" />
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">快捷操作</view>
+        </view>
+        <view class="grid-3">
+          <view wx:for="{{actions}}" wx:key="label" class="tile" data-url="{{item.url}}" bindtap="nav">
+            <view class="tile-icon"><view class="ico ico-{{item.icon}} ico-brand"></view></view>
+            <view class="tile-label">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">今日候诊</view>
+          <view class="section-more" bindtap="openQueue">全部队列<view class="chev"></view></view>
+        </view>
+        <view class="panel">
+          <view wx:if="{{queue.length}}">
+            <view wx:for="{{queue}}" wx:key="id" class="queue-row" bindtap="openAppointment" data-id="{{item.id}}">
+              <view class="queue-no">{{item.queueNo || '-'}}</view>
+              <view class="flex1">
+                <view class="queue-name">{{item.patient_name}}</view>
+                <view class="queue-sub">{{item.doctor_name}} · {{item.start_time}}</view>
+              </view>
+              <status-tag value="{{item.status}}" kind="appointment"></status-tag>
+              <view class="chev"></view>
+            </view>
+          </view>
+          <empty-state wx:else text="当前没有候诊患者" hint="患者签到后会出现在这里"></empty-state>
+        </view>
+      </view>
+
+      <view wx:if="{{counts.unpaidBills}}" class="notice mt24">
+        本店有 {{counts.unpaidBills}} 笔待收费（合计 {{counts.unpaidCents / 100}} 元），请及时在前台结算。
+      </view>
+    </block>
+
+    <!-- ================= 牙医 ================= -->
+    <block wx:if="{{!loading && role === 'doctor'}}">
+      <view class="panel shift-panel">
+        <view class="panel-head">
+          <view class="panel-title">今日排班</view>
+          <view class="section-more" data-url="/pages/doc/schedule" bindtap="nav">本周排班<view class="chev"></view></view>
+        </view>
+        <view wx:if="{{shifts.length}}" class="shift-list">
+          <view wx:for="{{shifts}}" wx:key="id" class="shift-chip">
+            <view class="shift-period">{{item.periodLabel}}</view>
+            <view class="shift-time">{{item.startTime}} – {{item.endTime}}</view>
+            <view class="shift-status">{{item.statusLabel}}</view>
+          </view>
+        </view>
+        <view wx:else class="panel-empty">今天没有排班</view>
+      </view>
+
+      <view class="stat-grid mt20">
+        <stat-card wx:for="{{statCards}}" wx:key="label" label="{{item.label}}" value="{{item.value}}" unit="{{item.unit}}" tone="{{item.tone}}" />
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">今日患者</view>
+          <view class="section-more" data-url="/pages/appointment/list" bindtap="nav">全部预约<view class="chev"></view></view>
+        </view>
+        <view class="panel">
+          <view wx:if="{{todayAppointments.length}}">
+            <view wx:for="{{todayAppointments}}" wx:key="id" class="patient-row">
+              <view class="appt-time">{{item.start_time}}</view>
+              <view class="flex1" bindtap="openAppointment" data-id="{{item.id}}">
+                <view class="patient-name">
+                  {{item.patient_name}}
+                  <text wx:if="{{item.allergy && item.allergy !== '无'}}" class="allergy-tip">过敏 {{item.allergy}}</text>
+                </view>
+                <view class="patient-sub">{{item.no}}</view>
+              </view>
+              <status-tag value="{{item.status}}" kind="appointment"></status-tag>
+              <view
+                wx:if="{{item.status === 'checked_in' || item.status === 'confirmed' || item.status === 'in_progress'}}"
+                class="btn btn-soft btn-xs"
+                data-id="{{item.id}}"
+                data-visitid="{{item.visit_id}}"
+                catchtap="startVisit"
+              >{{item.status === 'in_progress' ? '继续' : '接诊'}}</view>
+            </view>
+          </view>
+          <empty-state wx:else text="今天还没有预约" hint="患者预约并确认后会出现在这里"></empty-state>
+        </view>
+      </view>
+
+      <view class="grid-4 mt24">
+        <view wx:for="{{actions}}" wx:key="label" class="tile" data-url="{{item.url}}" bindtap="nav">
+          <view class="tile-icon"><view class="ico ico-{{item.icon}} ico-brand"></view></view>
+          <view class="tile-label">{{item.label}}</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- ================= 管理者 ================= -->
+    <block wx:if="{{!loading && role === 'admin'}}">
+      <view class="stat-grid">
+        <stat-card wx:for="{{statCards}}" wx:key="label" label="{{item.label}}" value="{{item.value}}" unit="{{item.unit}}" tone="{{item.tone}}" />
+      </view>
+
+      <view wx:if="{{pendingRequests}}" class="notice mt20" bindtap="openRequests">
+        有 {{pendingRequests}} 条排班申请待审批，审批通过后值班表会自动变更。
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">管理入口</view>
+        </view>
+        <view class="grid-4">
+          <view wx:for="{{actions}}" wx:key="label" class="tile" data-url="{{item.url}}" bindtap="nav">
+            <view class="tile-icon"><view class="ico ico-{{item.icon}} ico-brand"></view></view>
+            <view class="tile-label">{{item.label}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">连锁概览</view>
+          <view class="section-more" data-url="/pages/admin/dashboard" bindtap="nav">数据看板<view class="chev"></view></view>
+        </view>
+        <view class="panel">
+          <view class="overview-row"><text class="overview-label">营业门店</text><text class="overview-value">麓南店 · 后湖店</text></view>
+          <view class="overview-row"><text class="overview-label">在职牙医</text><text class="overview-value">{{counts.doctors || 0}} 名</text></view>
+          <view class="overview-row"><text class="overview-label">在册患者</text><text class="overview-value">{{counts.patients || 0}} 位</text></view>
+          <view class="overview-row"><text class="overview-label">待支付收费单</text><text class="overview-value">{{counts.unpaidBills || 0}} 张</text></view>
+        </view>
+      </view>
+    </block>
+  </view>
+</view>

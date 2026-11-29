@@ -1,0 +1,172 @@
+<scroll-view
+  class="req-scroll"
+  scroll-y
+  refresher-enabled="{{!loading}}"
+  refresher-triggered="{{refreshing}}"
+  bindrefresherrefresh="onRefresh"
+>
+  <view class="req-page">
+    <view class="hero">
+      <view class="hero-top">
+        <view class="flex1">
+          <view class="hero-name">排班申请</view>
+          <view class="hero-sub">请假 / 调班 / 新增班次，提交后由管理者审批</view>
+        </view>
+        <view wx:if="{{pendingCount}}" class="tag tag-orange">待审批 {{pendingCount}}</view>
+      </view>
+    </view>
+
+    <view class="container req-body">
+      <view wx:if="{{loading}}" class="card loading-card">
+        <view class="center"><text class="muted">正在加载本人班次…</text></view>
+      </view>
+
+      <block wx:else>
+        <view class="form">
+          <view class="field field-block">
+            <view class="field-label">申请类型</view>
+            <view class="type-row">
+              <view
+                wx:for="{{types}}"
+                wx:key="value"
+                class="filter-item type-item {{type === item.value ? 'active' : ''}}"
+                data-type="{{item.value}}"
+                bindtap="switchType"
+              >{{item.label}}</view>
+            </view>
+          </view>
+
+          <block wx:if="{{type === 'leave' || type === 'swap'}}">
+            <picker
+              wx:if="{{onDutyShifts.length}}"
+              mode="selector"
+              range="{{shiftLabels}}"
+              value="{{shiftPickerIndex}}"
+              bindchange="onShiftPick"
+            >
+              <view class="field field-line">
+                <view class="field-label">{{type === 'leave' ? '请假班次' : '原班次'}}</view>
+                <view class="picker-value {{selectedShift ? '' : 'input-placeholder'}}">{{selectedShiftText}}</view>
+                <view class="chev chev-down"></view>
+              </view>
+            </picker>
+            <view wx:else class="notice notice-gray field-notice">未来两周没有在岗班次，可改用「新增班次」申请。</view>
+          </block>
+
+          <block wx:if="{{type === 'swap' || type === 'extra'}}">
+            <picker mode="selector" range="{{dayLabels}}" value="{{dateIndex}}" bindchange="onDatePick">
+              <view class="field field-line">
+                <view class="field-label">目标日期</view>
+                <view class="picker-value">{{targetDateLabel}}</view>
+                <view class="chev chev-down"></view>
+              </view>
+            </picker>
+            <view class="field field-line">
+              <view class="field-label">目标时段</view>
+              <view class="period-row">
+                <view
+                  wx:for="{{periods}}"
+                  wx:key="value"
+                  class="filter-item {{targetPeriodIndex === index ? 'active' : ''}}"
+                  data-index="{{index}}"
+                  bindtap="onPeriodPick"
+                >{{item.label}}</view>
+              </view>
+            </view>
+            <picker mode="time" value="{{startTime}}" bindchange="onStartTime">
+              <view class="field field-line">
+                <view class="field-label">开始时间</view>
+                <view class="picker-value num">{{startTime}}</view>
+                <view class="chev chev-down"></view>
+              </view>
+            </picker>
+            <picker mode="time" value="{{endTime}}" bindchange="onEndTime">
+              <view class="field field-line">
+                <view class="field-label">结束时间</view>
+                <view class="picker-value num">{{endTime}}</view>
+                <view class="chev chev-down"></view>
+              </view>
+            </picker>
+          </block>
+
+          <view wx:if="{{type === 'leave' && selectedShift}}" class="shift-preview">
+            <view class="between">
+              <view class="shift-preview-title">{{selectedShift.label}}</view>
+              <view class="tag tag-teal">在岗班次</view>
+            </view>
+            <view class="t-sm muted mt8">该班次已有 {{selectedShift.appointmentCount}} 条预约</view>
+          </view>
+
+          <view wx:if="{{type === 'swap' && selectedShift}}" class="shift-preview">
+            <view class="between">
+              <view class="shift-preview-title">原班次：{{selectedShift.label}}</view>
+              <view class="tag tag-teal">在岗班次</view>
+            </view>
+            <view class="t-sm muted mt8">将调整到 {{targetDateLabel}} {{targetPeriodLabel}} {{startTime}}-{{endTime}}</view>
+          </view>
+
+          <view class="field field-block">
+            <view class="field-label">申请说明</view>
+            <textarea
+              class="field-textarea"
+              value="{{reason}}"
+              placeholder="填写请假 / 调班原因，便于管理者审批"
+              placeholder-class="input-placeholder"
+              maxlength="200"
+              bindinput="onReasonInput"
+            ></textarea>
+            <view class="t-xs muted count-text">{{reason.length}}/200</view>
+          </view>
+        </view>
+
+        <view wx:if="{{type === 'leave' && selectedShiftAppointments > 0}}" class="notice notice-red mt16">
+          该班次已有 {{selectedShiftAppointments}} 条预约，请假审批通过后这些预约会被取消并通知患者改约。
+        </view>
+        <view wx:if="{{type === 'swap' && swapConflict}}" class="notice notice-red mt16">
+          调班目标日期与时段不能与原班次相同，请重新选择。
+        </view>
+        <view wx:if="{{type === 'extra'}}" class="notice notice-teal mt16">
+          新增班次审批通过后会写入值班表，患者即可预约该时段。
+        </view>
+        <view wx:if="{{type === 'swap'}}" class="notice notice-gray mt16">
+          调班审批通过后原班次状态变为「调班」，目标时段按新时间写入值班表。
+        </view>
+
+        <view class="section">
+          <view class="section-head">
+            <view class="section-title">我的申请记录</view>
+            <view wx:if="{{requests.length}}" class="section-sub">{{requests.length}} 条</view>
+          </view>
+          <view class="panel">
+            <view wx:if="{{requestsLoading}}" class="panel-empty">正在加载申请记录…</view>
+            <block wx:elif="{{requests.length}}">
+              <view wx:for="{{requests}}" wx:key="id" class="req-item">
+                <view class="between">
+                  <view class="row gap8">
+                    <view class="tag tag-teal">{{item.typeLabel}}</view>
+                    <text class="req-target">{{item.targetText}}</text>
+                  </view>
+                  <status-tag value="{{item.status}}" kind="request"></status-tag>
+                </view>
+                <view class="row-sub mt8">{{item.timeText}} · {{item.createdText}}提交</view>
+                <view wx:if="{{item.fromShiftText}}" class="row-sub mt8">{{item.fromShiftText}}</view>
+                <view wx:if="{{item.reason}}" class="req-reason mt8">说明：{{item.reason}}</view>
+                <view class="row-sub mt8">{{item.reviewText}}</view>
+                <view wx:if="{{item.reviewNote}}" class="review-note mt8">审批意见：{{item.reviewNote}}</view>
+                <view wx:if="{{item.affectedText}}" class="t-sm warning mt8">{{item.affectedText}}</view>
+              </view>
+            </block>
+            <empty-state wx:else text="还没有提交过申请" hint="在上方选择申请类型并提交，审批进度会显示在这里"></empty-state>
+          </view>
+        </view>
+
+        <view class="bottom-placeholder"></view>
+      </block>
+    </view>
+  </view>
+</scroll-view>
+
+<view wx:if="{{!loading}}" class="bottom-bar">
+  <view class="bottom-tip">提交后需管理者审批</view>
+  <button class="btn btn-primary submit-btn" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">提交申请</button>
+</view>

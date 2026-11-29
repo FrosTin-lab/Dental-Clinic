@@ -1,0 +1,156 @@
+.roster-page { padding-bottom: 60rpx; }
+
+/* 页头操作 */
+.hero-actions { display: flex; gap: 16rpx; margin-top: 20rpx; }
+.hero-actions .btn { flex: 1; }
+
+/* 筛选条 */
+.roster-filter {
+  background: #ffffff;
+  padding: 18rpx 32rpx;
+  border-bottom: 2rpx solid #e9ebef;
+}
+.filter-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+.date-pick {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 64rpx;
+  padding: 0 18rpx;
+  border: 2rpx solid #e4e7ec;
+  border-radius: 12rpx;
+  background: #ffffff;
+  font-size: 24rpx;
+  color: #344054;
+}
+.date-pick .chev { width: 10rpx; height: 10rpx; border-width: 2rpx; margin-left: 2rpx; }
+.date-sep { font-size: 22rpx; color: #98a2b3; }
+.roster-filter .filter-item { display: inline-flex; align-items: center; justify-content: center; }
+.store-scroll { width: 100%; white-space: nowrap; }
+.store-scroll-inner { display: inline-flex; align-items: center; gap: 12rpx; padding-right: 32rpx; }
+
+/* 加载 / 空态 */
+.loading-card { padding: 60rpx; text-align: center; }
+.empty-card { padding: 10rpx 0; }
+
+/* 周视图表格 */
+.week-table {
+  background: #ffffff;
+  border: 2rpx solid #e9ebef;
+  border-radius: 20rpx;
+  overflow: hidden;
+}
+.week-thead {
+  display: flex;
+  align-items: stretch;
+  background: #f2f4f7;
+  border-bottom: 2rpx solid #e9ebef;
+}
+.week-th {
+  flex: 1;
+  min-width: 0;
+  padding: 16rpx 16rpx;
+  font-size: 22rpx;
+  font-weight: 500;
+  color: #667085;
+}
+.week-th + .week-th { border-left: 2rpx solid #f0f2f5; }
+.week-th-date { flex: 0 0 128rpx; width: 128rpx; }
+.week-tr { display: flex; align-items: stretch; border-bottom: 2rpx solid #f0f2f5; }
+.week-tr:last-child { border-bottom: none; }
+.week-tr-today { background: #fbfdfc; }
+.week-td { flex: 1; min-width: 0; padding: 14rpx 14rpx; }
+.week-td + .week-td { border-left: 2rpx solid #f0f2f5; }
+.week-date-cell {
+  flex: 0 0 128rpx;
+  width: 128rpx;
+  padding: 14rpx 12rpx;
+  background: #fcfcfd;
+}
+.week-tr-today .week-date-cell { background: #f4f8f7; }
+.week-date-day { font-size: 25rpx; font-weight: 700; color: #344054; }
+.week-tr-today .week-date-day { color: #0f6b5c; }
+.week-date-week { font-size: 20rpx; color: #98a2b3; margin-top: 2rpx; }
+.week-date-count { font-size: 19rpx; color: #b4bcc8; margin-top: 4rpx; }
+.cell-empty { font-size: 22rpx; color: #c3cad3; text-align: center; padding: 8rpx 0; }
+
+/* 班次 chip */
+.shift-chip {
+  background: #f6faf9;
+  border: 2rpx solid #e6eeeb;
+  border-radius: 12rpx;
+  padding: 12rpx 14rpx;
+}
+.shift-chip + .shift-chip { margin-top: 10rpx; }
+.shift-chip.is-off { background: #f9fafb; border-color: #eef0f3; opacity: 0.72; }
+.chip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+}
+.chip-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-head .tag {
+  height: 34rpx;
+  font-size: 19rpx;
+  padding: 0 8rpx;
+  border-radius: 6rpx;
+}
+.chip-time {
+  font-size: 21rpx;
+  color: #667085;
+  margin-top: 4rpx;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+}
+.chip-sub { font-size: 19rpx; color: #98a2b3; margin-top: 2rpx; line-height: 1.45; word-break: break-all; }
+.chip-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  margin-top: 8rpx;
+  padding-top: 8rpx;
+  border-top: 2rpx solid #eef2f0;
+}
+.chip-title { font-size: 19rpx; color: #98a2b3; min-width: 0; }
+.chip-action { font-size: 20rpx; color: #b42318; flex-shrink: 0; padding: 2rpx 4rpx; }
+
+/* 提示 */
+.notice-row { display: flex; align-items: flex-start; gap: 14rpx; }
+.notice-row .ico { margin-top: 2rpx; }
+
+/* 弹层 */
+.modal-sheet { position: relative; }
+.modal-sheet-title { padding-right: 76rpx; }
+.modal-form {
+  margin-top: 20rpx;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+.modal-form .field-label { width: 176rpx; }
+.field-picker {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10rpx;
+  min-height: 60rpx;
+}
+.field-picker .chev { width: 10rpx; height: 10rpx; border-width: 2rpx; }

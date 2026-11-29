@@ -1,0 +1,79 @@
+.appt-detail-page { padding-bottom: 0; }
+.appt-detail-body { padding-top: 8rpx; }
+.appt-detail-body .section:first-child { margin-top: 24rpx; }
+
+/* ===== 页头 ===== */
+.appt-hero-time { display: flex; align-items: center; gap: 6rpx; }
+.appt-hero-time .num { font-size: 26rpx; font-weight: 600; color: #344054; }
+.appt-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 64rpx;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+.appt-meta-item { display: flex; flex-direction: column; gap: 2rpx; }
+.appt-meta-label { font-size: 22rpx; color: #98a2b3; }
+.appt-meta-value { font-size: 26rpx; color: #0f172a; font-weight: 500; }
+.appt-hero-hint {
+  margin-top: 18rpx;
+  padding: 16rpx 18rpx;
+  border-radius: 10rpx;
+  background: #f8faf9;
+  font-size: 23rpx;
+  color: #667085;
+}
+
+/* ===== 信息行 ===== */
+.info-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28rpx;
+  padding: 22rpx 30rpx;
+  border-bottom: 2rpx solid #f0f2f5;
+  font-size: 26rpx;
+}
+.info-row:last-child { border-bottom: none; }
+.info-row-link:active { background: #f8faf9; }
+.info-label { flex-shrink: 0; color: #667085; }
+.info-value { flex: 1; min-width: 0; text-align: right; color: #0f172a; line-height: 1.55; }
+.info-sub { font-size: 23rpx; color: #98a2b3; }
+.info-link {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  color: #0f6b5c;
+}
+.info-link .chev { width: 10rpx; height: 10rpx; border-width: 2rpx; }
+
+/* ===== 就诊进度 ===== */
+.timeline-body { padding: 26rpx 30rpx 0; }
+.timeline-title { font-size: 28rpx; font-weight: 500; color: #0f172a; }
+.timeline-time { margin-top: 2rpx; font-size: 22rpx; color: #98a2b3; }
+
+/* ===== 规则说明 ===== */
+.rule-body { padding: 26rpx 30rpx; }
+.rule-text { font-size: 25rpx; color: #344054; line-height: 1.8; }
+.cancel-reason { margin-top: 18rpx; font-size: 25rpx; }
+
+/* ===== 底部操作 ===== */
+.action-bar { flex-wrap: nowrap; }
+.action-btn { flex: 1; min-width: 0; padding: 0 8rpx; font-size: 25rpx; height: 80rpx; }
+
+/* ===== 改约弹层 ===== */
+.modal-card { position: relative; }
+.modal-title { padding-right: 70rpx; }
+.sheet-body { max-height: 52vh; margin-top: 20rpx; }
+.modal-desc { margin-top: 10rpx; }
+.slot-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 26rpx 0 16rpx;
+}
+.slot-date { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.slot-tip { font-size: 22rpx; color: #98a2b3; }

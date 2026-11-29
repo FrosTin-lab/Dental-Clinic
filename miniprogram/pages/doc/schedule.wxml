@@ -1,0 +1,129 @@
+<view class="page sched-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">我的排班</view>
+        <view class="hero-sub">{{weekSubText || weekRangeText}}</view>
+      </view>
+      <view class="role-chip">{{userTitle}}</view>
+    </view>
+  </view>
+
+  <view class="container sched-body">
+    <view class="stat-grid">
+      <stat-card label="本周班次" value="{{summary.shiftCount}}" tone="teal" />
+      <stat-card label="在岗" value="{{summary.onCount}}" tone="green" />
+      <stat-card label="预约" value="{{summary.appointmentCount}}" />
+      <stat-card label="请假/调班" value="{{summary.adjustCount}}" tone="orange" />
+    </view>
+
+    <view wx:if="{{week.length}}" class="week-panel">
+      <view class="week-strip">
+        <view
+          wx:for="{{week}}"
+          wx:key="date"
+          class="week-day {{item.date === selectedDate ? 'week-active' : ''}} {{item.isToday ? 'week-today' : ''}}"
+          data-date="{{item.date}}"
+          bindtap="selectDate"
+        >
+          <view class="week-label">{{item.weekday}}</view>
+          <view class="week-num">{{item.dayNum}}</view>
+          <view class="week-mark {{item.hasShift ? 'week-mark-on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{loading}}" class="card loading-card">
+      <view class="center"><text class="muted">正在加载本周排班…</text></view>
+    </view>
+
+    <block wx:else>
+      <view wx:if="{{!hasShifts}}" class="notice notice-gray mt20">本周还没有排班记录，管理者生成值班表后会自动显示在这里。</view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">本周排班</view>
+          <view class="section-sub">{{summary.shiftCount}} 个班次 · {{summary.appointmentCount}} 个预约</view>
+        </view>
+        <view class="panel">
+          <view
+            wx:for="{{week}}"
+            wx:key="date"
+            class="day-row {{item.date === selectedDate ? 'day-row-active' : ''}}"
+            data-date="{{item.date}}"
+            bindtap="selectDate"
+          >
+            <view class="day-row-head">
+              <view class="row gap8">
+                <text class="day-week">{{item.weekday}}</text>
+                <text class="day-date">{{item.dateText}}</text>
+                <view wx:if="{{item.isToday}}" class="tag tag-teal">今天</view>
+              </view>
+              <text class="t-xs muted">{{item.dayAppointments}} 个预约</text>
+            </view>
+            <view wx:for="{{item.periods}}" wx:for-item="slot" wx:key="period" class="shift-row">
+              <view class="shift-period">{{slot.periodLabel}}</view>
+              <block wx:if="{{slot.hasShift}}">
+                <view class="flex1">
+                  <view class="shift-time">{{slot.timeText}}</view>
+                  <view class="shift-source">{{slot.sourceLabel}}{{slot.note ? ' · ' + slot.note : ''}}</view>
+                </view>
+                <view class="shift-appt"><text class="num">{{slot.appointmentCount}}</text><text class="t-xs muted"> 预约</text></view>
+                <status-tag value="{{slot.status}}" kind="shift"></status-tag>
+              </block>
+              <view wx:else class="flex1 muted t-sm">无排班</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">固定排班模板</view>
+          <view wx:if="{{templates.length}}" class="section-sub">{{templates.length}} 条</view>
+        </view>
+        <view class="panel">
+          <block wx:if="{{templates.length}}">
+            <view wx:for="{{templates}}" wx:key="id" class="row-item">
+              <view class="template-week">{{item.weekdayLabel}}</view>
+              <view class="row-main">
+                <view class="row-title">{{item.periodLabel}} {{item.timeText}}</view>
+                <view class="row-sub">有效期 {{item.effectiveText}}</view>
+              </view>
+              <view class="tag tag-{{item.tone}}">{{item.statusLabel}}</view>
+            </view>
+          </block>
+          <empty-state wx:else text="还没有固定排班模板" hint="排班模板由管理者统一配置，生成后会自动形成值班表"></empty-state>
+        </view>
+        <view class="notice notice-teal mt16">排班模板决定每周固定门诊时间，如需临时调整请提交排班申请。</view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">我的申请</view>
+          <view class="section-more" bindtap="goRequest">全部<view class="chev"></view></view>
+        </view>
+        <view class="panel">
+          <block wx:if="{{requests.length}}">
+            <view wx:for="{{requests}}" wx:key="id" class="req-row">
+              <view class="between">
+                <view class="row gap8">
+                  <view class="tag tag-teal">{{item.typeLabel}}</view>
+                  <text class="req-target">{{item.targetText}}</text>
+                </view>
+                <status-tag value="{{item.status}}" kind="request"></status-tag>
+              </view>
+              <view class="row-sub mt8">{{item.timeText}} · {{item.createdText}}提交</view>
+              <view class="row-sub mt8">{{item.reviewText}}</view>
+              <view wx:if="{{item.reviewNote}}" class="review-note mt8">审批意见：{{item.reviewNote}}</view>
+              <view wx:if="{{item.affectedText}}" class="t-sm warning mt8">{{item.affectedText}}</view>
+            </view>
+          </block>
+          <empty-state wx:else text="还没有排班申请" hint="请假、调班或新增班次都可以在这里在线申请"></empty-state>
+        </view>
+        <button class="btn btn-soft btn-block mt16" bindtap="goRequest"><view class="ico ico-plus ico-sm ico-brand"></view>新建排班申请</button>
+        <view class="notice notice-gray mt16">排班申请提交后需管理者审批；审批通过后值班表自动变更，已预约患者会收到改期通知。</view>
+      </view>
+    </block>
+  </view>
+</view>

@@ -1,0 +1,39 @@
+.plan-page { padding-bottom: 40rpx; }
+
+.plan-filter {
+  background: #ffffff;
+  border-bottom: 2rpx solid #e9ebef;
+  padding: 6rpx 32rpx 0;
+}
+.plan-body { margin-top: 24rpx; }
+.loading-block { padding: 52rpx 0; text-align: center; }
+
+/* 方案卡片 */
+.plan-card { padding: 26rpx 30rpx; }
+.plan-card:active { background: #f8faf9; }
+.plan-top { display: flex; align-items: flex-start; gap: 16rpx; }
+.plan-title { font-size: 29rpx; font-weight: 600; color: #0f172a; line-height: 1.45; }
+.plan-meta { margin-top: 6rpx; font-size: 22rpx; color: #98a2b3; }
+.plan-money {
+  display: flex;
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+.plan-money-item { flex: 1; min-width: 0; }
+.plan-money-item + .plan-money-item { padding-left: 22rpx; }
+.plan-money-item-line { border-right: 2rpx solid #f0f2f5; padding-right: 22rpx; }
+.plan-money-label { font-size: 21rpx; color: #98a2b3; }
+.plan-money-value { margin-top: 4rpx; font-size: 28rpx; }
+.plan-money-text { font-size: 23rpx; color: #344054; line-height: 1.4; }
+.price-success { color: #067647; }
+.plan-tags { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
+.plan-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 2rpx solid #f0f2f5;
+}
+.plan-no { font-size: 21rpx; color: #b4bcc8; }

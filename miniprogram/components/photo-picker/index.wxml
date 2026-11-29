@@ -1,0 +1,10 @@
+<view class="photo-grid">
+  <view wx:for="{{urls}}" wx:key="*this" class="photo-item">
+    <image class="photo-img" src="{{item}}" mode="aspectFill" data-index="{{index}}" bindtap="preview"></image>
+    <view wx:if="{{!disabled}}" class="photo-del" data-index="{{index}}" catchtap="remove">×</view>
+  </view>
+  <view wx:if="{{!disabled && urls.length < max}}" class="photo-add" bindtap="choose">
+    <view class="photo-plus">+</view>
+    <view class="photo-hint">检查照片</view>
+  </view>
+</view>

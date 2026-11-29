@@ -1,0 +1,243 @@
+<view class="page visit-page">
+  <view wx:if="{{loading}}" class="container">
+    <view class="card loading-card center"><text class="muted">正在加载就诊记录…</text></view>
+  </view>
+
+  <view wx:elif="{{loadError}}" class="container">
+    <view class="card">
+      <empty-state text="{{loadError}}" hint="请返回预约列表重新进入"></empty-state>
+      <button class="btn btn-soft btn-block" bindtap="goBack">返回</button>
+    </view>
+  </view>
+
+  <block wx:else>
+    <view class="hero">
+      <view class="hero-top">
+        <view class="avatar">{{patientInitial}}</view>
+        <view class="flex1">
+          <view class="row gap8 wrap">
+            <text class="hero-name visit-name">{{visit.patientName}}</text>
+            <status-tag value="{{visit.status}}" kind="visit"></status-tag>
+          </view>
+          <view class="hero-sub">{{patientMetaText}} · {{visit.date}} · {{visit.storeName}}</view>
+          <view wx:if="{{billStatusText}}" class="hero-sub">收费单：{{billStatusText}}</view>
+        </view>
+      </view>
+      <view wx:if="{{hasAllergy}}" class="notice notice-red allergy-row mt16">
+        <view class="ico ico-warning ico-xs"></view>
+        <text>过敏史：{{visit.patientAllergy}}</text>
+      </view>
+    </view>
+
+    <view class="container visit-body">
+      <view wx:if="{{readOnly}}" class="notice notice-gray">该病历已完成，仅可查看，不能继续编辑。</view>
+
+      <view class="section">
+        <section-card title="病历内容">
+          <view class="field field-block">
+            <view class="field-label">主诉<text class="required">*</text></view>
+            <textarea
+              class="field-textarea"
+              value="{{form.chiefComplaint}}"
+              data-field="chiefComplaint"
+              placeholder="患者本次就诊的主要不适"
+              placeholder-class="input-placeholder"
+              maxlength="500"
+              disabled="{{readOnly}}"
+              bindinput="onFormInput"
+            ></textarea>
+          </view>
+          <view class="field field-block">
+            <view class="field-label">检查结果</view>
+            <textarea
+              class="field-textarea"
+              value="{{form.examResult}}"
+              data-field="examResult"
+              placeholder="口内检查、影像学结果等"
+              placeholder-class="input-placeholder"
+              maxlength="1000"
+              disabled="{{readOnly}}"
+              bindinput="onFormInput"
+            ></textarea>
+          </view>
+          <view class="field field-block">
+            <view class="field-label">诊断<text class="required">*</text></view>
+            <textarea
+              class="field-textarea"
+              value="{{form.diagnosis}}"
+              data-field="diagnosis"
+              placeholder="本次诊断结论，完成就诊前必填"
+              placeholder-class="input-placeholder"
+              maxlength="500"
+              disabled="{{readOnly}}"
+              bindinput="onFormInput"
+            ></textarea>
+          </view>
+          <view class="field field-block">
+            <view class="field-label">医嘱</view>
+            <textarea
+              class="field-textarea"
+              value="{{form.advice}}"
+              data-field="advice"
+              placeholder="用药、复诊时间与注意事项"
+              placeholder-class="input-placeholder"
+              maxlength="1000"
+              disabled="{{readOnly}}"
+              bindinput="onFormInput"
+            ></textarea>
+          </view>
+        </section-card>
+      </view>
+
+      <view class="section">
+        <section-card title="牙位检查">
+          <tooth-chart value="{{toothExams}}" editable="{{!readOnly}}" bindtoothtap="onToothTap"></tooth-chart>
+          <view class="between mt12">
+            <view class="hint-line flex1">点击牙位标记检查结果：龋坏 / 深龋 / 已充填 / 缺失 / 待观察 / 清除</view>
+            <view wx:if="{{toothExamList.length}}" class="tooth-exam-count">{{toothExamList.length}} 颗牙</view>
+          </view>
+          <view wx:if="{{toothExamList.length}}" class="tooth-exam-list">
+            <view
+              wx:for="{{toothExamList}}"
+              wx:key="toothCode"
+              class="tooth-exam-item"
+              data-tooth="{{item.toothCode}}"
+              bindtap="onToothTap"
+            >
+              <view class="tooth-exam-code">{{item.toothCode}}</view>
+              <view class="flex1">
+                <view class="tooth-exam-result">{{item.result}}</view>
+                <view class="t-xs muted">{{item.suggestion || '记录牙位情况'}}</view>
+              </view>
+              <view wx:if="{{!readOnly}}" class="tooth-exam-edit">修改</view>
+            </view>
+          </view>
+        </section-card>
+      </view>
+
+      <view class="section">
+        <view class="card">
+          <view class="card-head">
+            <view class="card-title">治疗项目</view>
+            <view wx:if="{{!readOnly}}" class="link-row" bindtap="openItemModal"><view class="ico ico-plus ico-xs ico-brand"></view>添加项目</view>
+            <view wx:else class="card-extra">{{itemCount}} 项</view>
+          </view>
+          <block wx:if="{{items.length}}">
+            <view wx:for="{{items}}" wx:key="key" class="item-row">
+              <view class="flex1">
+                <view class="item-name">{{item.name}}</view>
+                <view class="item-sub">{{item.toothText}} · 单价 {{item.unitPriceText}} × {{item.quantity}}</view>
+              </view>
+              <text class="price item-amount">{{item.amountText}}</text>
+              <view wx:if="{{!readOnly}}" class="item-del" data-index="{{index}}" bindtap="removeItem">删除</view>
+            </view>
+            <view class="item-total">
+              <text class="t-sm sub">合计（{{itemCount}} 项）</text>
+              <text class="price price-lg">{{totalText}}</text>
+            </view>
+          </block>
+          <empty-state wx:else text="还没有添加治疗项目" hint="从诊疗项目中选择项目、牙位与数量，金额自动合计"></empty-state>
+          <button wx:if="{{!readOnly}}" class="btn btn-soft btn-block mt16" bindtap="openItemModal"><view class="ico ico-plus ico-sm ico-brand"></view>添加治疗项目</button>
+          <view wx:if="{{!readOnly}}" class="hint-line mt8">完成就诊时将按合计金额自动生成收费单</view>
+        </view>
+      </view>
+
+      <view class="section">
+        <section-card title="检查照片">
+          <photo-picker photos="{{photos}}" max="{{6}}" disabled="{{readOnly}}" bindchange="onPhotosChange"></photo-picker>
+          <view class="hint-line mt12">照片随保存一起提交，支持 JPG / PNG / WebP，最多 6 张；已上传 {{photos.length}} 张。</view>
+        </section-card>
+      </view>
+
+      <view class="section">
+        <view class="card">
+          <view class="card-head">
+            <view class="card-title">关联治疗方案</view>
+            <view class="link-row" bindtap="openPlan">{{plan ? '查看方案' : '创建方案'}}<view class="chev"></view></view>
+          </view>
+          <block wx:if="{{plan}}">
+            <view class="between">
+              <text class="plan-link-title">{{plan.title}}</text>
+              <status-tag value="{{plan.status}}" kind="plan"></status-tag>
+            </view>
+            <view class="t-sm muted mt8">{{plan.no}}{{plan.stepText ? ' · ' + plan.stepText : ''}}</view>
+            <view class="t-sm mt8">方案金额 <text class="price">{{plan.totalText}}</text></view>
+          </block>
+          <view wx:else class="t-sm muted">本次就诊暂未关联治疗方案，可为患者创建分次治疗计划。</view>
+        </view>
+      </view>
+
+      <view class="section">
+        <section-card title="历史就诊">
+          <view wx:if="{{historyLoading}}" class="loading-inline center"><text class="muted">加载中…</text></view>
+          <block wx:elif="{{history.length}}">
+            <view
+              wx:for="{{history}}"
+              wx:key="id"
+              class="history-row"
+              data-id="{{item.id}}"
+              bindtap="openHistory"
+            >
+              <view class="history-date">{{item.dateText}}</view>
+              <view class="flex1">
+                <view class="history-title">{{item.diagnosisText}}</view>
+                <view class="t-xs muted">{{item.statusLabel}}</view>
+              </view>
+              <view class="history-link">查看</view>
+              <view class="chev"></view>
+            </view>
+          </block>
+          <empty-state wx:else text="暂无历史就诊记录" hint="本次就诊完成后会归档到病历中"></empty-state>
+        </section-card>
+      </view>
+
+      <view wx:if="{{readOnly}}" class="safe-bottom"></view>
+      <view wx:else class="bottom-placeholder"></view>
+    </view>
+
+    <view wx:if="{{!readOnly}}" class="bottom-bar">
+      <view class="bottom-tip">合计 <text class="price">{{totalText}}</text></view>
+      <button class="btn btn-ghost visit-action" loading="{{saving}}" disabled="{{saving || completing}}" bindtap="saveDraft">暂存</button>
+      <button class="btn btn-primary visit-action" loading="{{completing}}" disabled="{{completing || saving}}" bindtap="completeVisit">完成就诊</button>
+    </view>
+  </block>
+
+  <view wx:if="{{showItemModal}}" class="modal-mask" bindtap="closeItemModal">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-close-x" bindtap="closeItemModal"><view class="ico ico-x ico-xs"></view></view>
+      <view class="modal-title">添加治疗项目</view>
+      <view class="modal-desc">选择诊疗项目、牙位与数量，金额自动合计。</view>
+      <picker mode="selector" range="{{serviceLabels}}" value="{{draftServiceIndex}}" bindchange="onServicePick">
+        <view class="field field-line">
+          <view class="field-label">诊疗项目</view>
+          <view class="picker-value ellipsis {{draftServiceName ? '' : 'input-placeholder'}}">{{draftServiceName || '请选择项目'}}</view>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+      <view wx:if="{{draftServiceName}}" class="t-sm muted mt8">{{draftServiceMeta}}</view>
+      <picker mode="selector" range="{{toothOptions}}" value="{{draftToothIndex}}" bindchange="onToothPick">
+        <view class="field field-line">
+          <view class="field-label">牙位</view>
+          <view class="picker-value">{{draftToothLabel}}</view>
+          <view class="chev chev-down"></view>
+        </view>
+      </picker>
+      <view class="field field-line">
+        <view class="field-label">数量</view>
+        <view class="qty-box">
+          <view class="qty-btn" data-delta="-1" bindtap="onDraftQty">−</view>
+          <view class="qty-num">{{draftQuantity}}</view>
+          <view class="qty-btn" data-delta="1" bindtap="onDraftQty">+</view>
+        </view>
+      </view>
+      <view class="sheet-total">
+        <text class="t-sm sub">小计</text>
+        <text class="price price-lg">{{draftAmountText}}</text>
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeItemModal">取消</view>
+        <view class="modal-btn primary" bindtap="addItem">添加</view>
+      </view>
+    </view>
+  </view>
+</view>

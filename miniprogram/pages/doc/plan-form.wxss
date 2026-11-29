@@ -1,0 +1,69 @@
+.plan-page { padding-bottom: 0; }
+.plan-body { padding-top: 28rpx; }
+.loading-card { padding: 80rpx 0; }
+
+.plan-patient-name { font-size: 32rpx; font-weight: 600; color: #0f172a; }
+.allergy-row { display: flex; align-items: center; gap: 10rpx; }
+
+/* ===== 明细项目 ===== */
+.plan-item {
+  border: 2rpx solid #e9ebef;
+  border-radius: 16rpx;
+  padding: 0 24rpx 18rpx;
+  margin-top: 16rpx;
+}
+.plan-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  padding: 18rpx 0 2rpx;
+}
+.plan-item-no { font-size: 25rpx; font-weight: 600; color: #0f172a; }
+.plan-item-del { font-size: 22rpx; color: #98a2b3; padding: 10rpx 8rpx; flex-shrink: 0; }
+.plan-item-del:active { color: #b42318; }
+.plan-item .field { min-height: 96rpx; }
+.plan-item .field.field-line { border-bottom: 2rpx solid #f0f2f5; }
+.card-head + .plan-item { margin-top: 0; }
+.service-pick { flex: 1; min-width: 0; }
+.service-pick .picker-value { text-align: right; }
+.plan-unit-price { font-size: 21rpx; color: #98a2b3; margin-top: 2rpx; text-align: right; }
+
+.qty-box { display: flex; align-items: center; justify-content: flex-end; gap: 6rpx; flex: 1; }
+.qty-btn {
+  width: 60rpx;
+  height: 56rpx;
+  border-radius: 10rpx;
+  background: #f2f4f7;
+  color: #344054;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qty-btn:active { background: #e8f1ee; color: #0b5549; }
+.qty-num {
+  min-width: 64rpx;
+  text-align: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #0f172a;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.interval-box { display: flex; align-items: center; justify-content: flex-end; gap: 8rpx; flex: 1; }
+.interval-input {
+  width: 120rpx;
+  text-align: right;
+  font-size: 28rpx;
+  color: #0f172a;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.plan-item-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14rpx;
+}
+
+/* ===== 总额 ===== */
+.plan-total .price-lg { flex-shrink: 0; margin-left: 20rpx; }

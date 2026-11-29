@@ -1,0 +1,5 @@
+.patient-form-page { padding-bottom: 40rpx; }
+.patient-form-page .container > .section:first-child { margin-top: 12rpx; }
+.loading-card { padding: 52rpx 0; text-align: center; }
+.switch-wrap { display: flex; justify-content: flex-end; }
+.field-textarea { min-height: 120rpx; }

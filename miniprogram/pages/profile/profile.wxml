@@ -1,0 +1,93 @@
+<view class="page">
+  <view class="profile-head">
+    <view class="profile-avatar">{{initial}}</view>
+    <view class="flex1">
+      <view class="profile-name">{{user.name}}</view>
+      <view class="profile-role">{{roleName}}<text wx:if="{{storeName}}"> · {{storeName}}</text></view>
+    </view>
+  </view>
+
+  <view class="profile-account-bar" bindtap="copyAccount">
+    <view class="ico ico-user ico-xs"></view>
+    <text class="flex1 profile-account">账号 {{user.account}}</text>
+    <text class="profile-copy">点击复制</text>
+  </view>
+
+  <view class="container">
+    <view class="section-head profile-section-head">
+      <view class="section-title">我的功能</view>
+    </view>
+    <view wx:if="{{menus.length}}" class="list">
+      <view wx:for="{{menus}}" wx:key="label" class="list-item" data-url="{{item.url}}" bindtap="nav">
+        <view class="menu-icon"><view class="ico ico-{{item.icon}} ico-brand"></view></view>
+        <view class="flex1 list-title">{{item.label}}</view>
+        <view class="chev"></view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <view class="section-title">系统设置</view>
+      </view>
+      <view class="list">
+        <view class="list-item" bindtap="openPwd">
+          <view class="menu-icon"><view class="ico ico-lock"></view></view>
+          <view class="flex1 list-title">修改密码</view>
+          <view class="chev"></view>
+        </view>
+        <view class="list-item" bindtap="openServer">
+          <view class="menu-icon"><view class="ico ico-globe"></view></view>
+          <view class="flex1 list-title">服务器地址</view>
+          <view class="menu-value">{{baseUrl}}</view>
+          <view class="chev"></view>
+        </view>
+        <view class="list-item" bindtap="about">
+          <view class="menu-icon"><view class="ico ico-info"></view></view>
+          <view class="flex1 list-title">关于系统</view>
+          <view class="menu-value">{{version}}</view>
+          <view class="chev"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="btn btn-ghost btn-block profile-logout" bindtap="logout">退出登录</view>
+    <view class="profile-footer">
+      <view>牙牙-FT · 课程演示版本</view>
+      <view class="mt8">不提供在线支付与手机号注册</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showPwd}}" class="modal-mask" bindtap="closePwd">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">修改密码</view>
+      <view class="modal-desc">修改后请使用新密码重新登录。</view>
+      <view class="input-box profile-input-box">
+        <input class="modal-input-field" password placeholder="原密码" placeholder-class="input-placeholder" value="{{oldPassword}}" bindinput="onOldPwd" />
+      </view>
+      <view class="input-box profile-input-box">
+        <input class="modal-input-field" password placeholder="新密码（至少 6 位）" placeholder-class="input-placeholder" value="{{newPassword}}" bindinput="onNewPwd" />
+      </view>
+      <view class="input-box profile-input-box">
+        <input class="modal-input-field" password placeholder="再次输入新密码" placeholder-class="input-placeholder" value="{{confirmPassword}}" bindinput="onConfirmPwd" />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closePwd">取消</view>
+        <view class="modal-btn primary" bindtap="savePwd">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showServer}}" class="modal-mask" bindtap="closeServer">
+    <view class="modal-card" catchtap="noop">
+      <view class="modal-title">服务器地址</view>
+      <view class="modal-desc">部署后改为 https://你的域名；本机开发默认 http://127.0.0.1:3000。</view>
+      <view class="input-box profile-input-box">
+        <input class="modal-input-field" value="{{serverInput}}" bindinput="onServerInput" placeholder="https://api.example.com" placeholder-class="input-placeholder" />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeServer">取消</view>
+        <view class="modal-btn primary" bindtap="saveServer">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

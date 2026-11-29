@@ -1,0 +1,346 @@
+<view class="page settings-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">基础配置</view>
+        <view class="hero-sub">{{settings.chainName || '牙牙-FT'}} · 门店 / 诊疗项目 / 牙椅 / 预约规则</view>
+      </view>
+    </view>
+    <view class="hero-meta">
+      <text class="tag tag-gray">{{stores.length}} 家门店</text>
+      <text class="tag tag-gray">{{services.length}} 个诊疗项目</text>
+    </view>
+  </view>
+
+  <view class="settings-filter">
+    <view class="tabs">
+      <view
+        wx:for="{{tabs}}"
+        wx:key="key"
+        class="tab {{tab === item.key ? 'tab-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="switchTab"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view wx:if="{{loading}}" class="card loading-card">
+      <text class="muted">正在加载基础配置...</text>
+    </view>
+
+    <block wx:else>
+      <!-- 门店 -->
+      <block wx:if="{{tab === 'stores'}}">
+        <view class="panel">
+          <view class="panel-head">
+            <view class="panel-title">门店列表</view>
+            <view class="link-row" bindtap="openStoreCreate">
+              <view class="ico ico-plus ico-xs ico-brand"></view>新增门店
+            </view>
+          </view>
+          <empty-state wx:if="{{!stores.length}}" text="还没有门店" hint="点击右上角新增第一家门店"></empty-state>
+          <view wx:for="{{stores}}" wx:key="id" class="store-row">
+            <view class="store-head">
+              <view class="flex1">
+                <view class="store-name-row">
+                  <text class="store-name">{{item.name}}</text>
+                  <text class="tag {{item.isActive ? 'tag-green' : 'tag-gray'}}">{{item.statusText}}</text>
+                </view>
+                <view class="store-line">
+                  <view class="ico ico-location ico-xs"></view>
+                  <text class="ellipsis">{{item.address || '未填写地址'}}</text>
+                </view>
+                <view class="store-line">
+                  <view class="ico ico-phone ico-xs"></view>
+                  <text>{{item.phone || '未填写电话'}}</text>
+                  <view class="ico ico-clock ico-xs ml16"></view>
+                  <text>{{item.hours || '未填写营业时间'}}</text>
+                </view>
+                <view wx:if="{{item.intro}}" class="store-intro line2">简介：{{item.intro}}</view>
+                <view class="store-line">
+                  <view class="ico ico-grid ico-xs"></view>
+                  <text>牙椅 {{item.chairCount}} 台</text>
+                </view>
+              </view>
+              <view class="store-actions">
+                <text class="row-action" data-id="{{item.id}}" bindtap="openStoreEdit">编辑</text>
+                <text class="row-action {{item.isActive ? 'danger' : 'success'}}" data-id="{{item.id}}" bindtap="toggleStore">{{item.isActive ? '停用' : '启用'}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view class="notice mt20">停用门店后患者端不再展示该门店，前台 / 牙医账号与历史业务数据保留。</view>
+      </block>
+
+      <!-- 诊疗项目 -->
+      <block wx:if="{{tab === 'services'}}">
+        <view class="panel">
+          <view class="panel-head">
+            <view class="panel-title">诊疗项目</view>
+            <view class="link-row" bindtap="openServiceCreate">
+              <view class="ico ico-plus ico-xs ico-brand"></view>新增项目
+            </view>
+          </view>
+          <empty-state wx:if="{{!services.length}}" text="还没有诊疗项目" hint="新增项目后前台开单和牙医方案才能选择"></empty-state>
+          <view wx:for="{{services}}" wx:key="id" class="service-row">
+            <view class="service-head">
+              <view class="flex1">
+                <view class="service-name-row">
+                  <text class="service-name">{{item.name}}</text>
+                  <text wx:if="{{item.isHighRisk}}" class="tag tag-orange">高风险</text>
+                  <text class="tag {{item.isActive ? 'tag-green' : 'tag-gray'}}">{{item.statusText}}</text>
+                </view>
+                <view class="service-meta">编码 {{item.code}} · {{item.category}} · {{item.durationMin}} 分钟 / {{item.unit}}</view>
+              </view>
+              <view class="price service-price">{{item.priceText}}</view>
+            </view>
+            <view class="row-actions">
+              <text class="row-action" data-id="{{item.id}}" bindtap="openServiceEdit">编辑</text>
+              <text class="row-action {{item.isActive ? 'danger' : 'success'}}" data-id="{{item.id}}" bindtap="toggleService">{{item.isActive ? '停用' : '启用'}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="notice mt20">价格按“元”填写，系统内部按分存储；高风险项目（根管 / 正畸 / 种植 / 复杂拔牙）患者确认方案前需勾选知情同意。</view>
+      </block>
+
+      <!-- 牙椅 -->
+      <block wx:if="{{tab === 'chairs'}}">
+        <view wx:for="{{chairGroups}}" wx:key="storeId" class="panel">
+          <view class="panel-head">
+            <view class="panel-title">{{item.storeName}}</view>
+            <view class="link-row" data-storeid="{{item.storeId}}" bindtap="openChairCreate">
+              <view class="ico ico-plus ico-xs ico-brand"></view>新增牙椅
+            </view>
+          </view>
+          <view wx:if="{{item.chairs.length}}">
+            <view wx:for="{{item.chairs}}" wx:for-item="chair" wx:key="id" class="chair-row">
+              <view class="row gap12 flex1">
+                <view class="ico ico-grid ico-xs"></view>
+                <text class="chair-name">{{chair.name}}</text>
+                <text class="tag {{chair.status === 'active' ? 'tag-green' : 'tag-gray'}}">{{chair.status === 'active' ? '可用' : '停用'}}</text>
+              </view>
+              <text class="row-action {{chair.status === 'active' ? 'danger' : 'success'}}" data-id="{{chair.id}}" bindtap="toggleChair">{{chair.status === 'active' ? '停用' : '启用'}}</text>
+            </view>
+          </view>
+          <view wx:else class="panel-empty">该门店还没有牙椅，点击右上角新增。</view>
+        </view>
+        <view wx:if="{{!chairGroups.length}}" class="panel">
+          <empty-state text="暂无门店" hint="请先在“门店”标签新增门店"></empty-state>
+        </view>
+      </block>
+
+      <!-- 预约规则 -->
+      <block wx:if="{{tab === 'rules'}}">
+        <view class="section">
+          <view class="section-head">
+            <view class="section-title">诊所信息</view>
+          </view>
+          <view class="form">
+            <view class="field">
+              <text class="field-label">连锁名称<text class="required">*</text></text>
+              <input class="field-input" value="{{settings.chainName}}" placeholder="如：牙牙-FT" placeholder-class="input-placeholder" data-field="chainName" bindinput="onRuleInput" />
+            </view>
+            <view class="field">
+              <text class="field-label">诊所电话</text>
+              <input class="field-input" value="{{settings.clinicPhone}}" placeholder="如：0731-88888888" placeholder-class="input-placeholder" data-field="clinicPhone" bindinput="onRuleInput" />
+            </view>
+            <view class="field field-block">
+              <text class="field-label">首页公告</text>
+              <textarea class="field-textarea" value="{{settings.announcement}}" maxlength="200" placeholder="展示在患者端首页与登录页，如：节假日正常开诊" placeholder-class="input-placeholder" data-field="announcement" bindinput="onRuleInput"></textarea>
+            </view>
+          </view>
+        </view>
+
+        <view class="section">
+          <view class="section-head">
+            <view class="section-title">预约规则</view>
+          </view>
+          <view class="form">
+            <view class="field">
+              <text class="field-label">时段粒度</text>
+              <picker class="flex1" mode="selector" range="{{slotOptions}}" range-key="label" value="{{slotIndex}}" bindchange="onSlotChange">
+                <view class="picker-box">{{slotLabel}}<view class="chev chev-down"></view></view>
+              </picker>
+            </view>
+            <view class="field">
+              <text class="field-label">可约天数</text>
+              <picker class="flex1" mode="selector" range="{{daysOptions}}" range-key="label" value="{{daysIndex}}" bindchange="onBookingDaysChange">
+                <view class="picker-box">{{daysLabel}}<view class="chev chev-down"></view></view>
+              </picker>
+            </view>
+            <view class="field">
+              <text class="field-label">取消时限</text>
+              <picker class="flex1" mode="selector" range="{{cancelOptions}}" range-key="label" value="{{cancelIndex}}" bindchange="onCancelLimitChange">
+                <view class="picker-box">{{cancelLabel}}<view class="chev chev-down"></view></view>
+              </picker>
+            </view>
+            <view class="field">
+              <text class="field-label">上午营业</text>
+              <view class="time-range">
+                <picker mode="time" value="{{settings.morningStart}}" data-field="morningStart" bindchange="onRuleTimeChange">
+                  <view class="time-value num">{{settings.morningStart}}</view>
+                </picker>
+                <text class="time-sep">至</text>
+                <picker mode="time" value="{{settings.morningEnd}}" data-field="morningEnd" bindchange="onRuleTimeChange">
+                  <view class="time-value num">{{settings.morningEnd}}</view>
+                </picker>
+              </view>
+            </view>
+            <view class="field">
+              <text class="field-label">下午营业</text>
+              <view class="time-range">
+                <picker mode="time" value="{{settings.afternoonStart}}" data-field="afternoonStart" bindchange="onRuleTimeChange">
+                  <view class="time-value num">{{settings.afternoonStart}}</view>
+                </picker>
+                <text class="time-sep">至</text>
+                <picker mode="time" value="{{settings.afternoonEnd}}" data-field="afternoonEnd" bindchange="onRuleTimeChange">
+                  <view class="time-value num">{{settings.afternoonEnd}}</view>
+                </picker>
+              </view>
+            </view>
+          </view>
+        </view>
+
+        <button class="btn btn-primary btn-block mt24" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveRules">{{submitting ? '保存中...' : '保存预约规则'}}</button>
+        <view class="notice notice-teal mt20">时段粒度修改后仅影响之后生成的排班；取消时限只限制患者线上取消，前台与管理者不受限。</view>
+      </block>
+
+      <!-- 危险操作 -->
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title danger">危险操作</view>
+        </view>
+        <view class="card">
+          <view class="t-sm sub">重置演示数据：清空当前账号、预约、病历、收费、排班与配置，恢复初始演示数据。账号 ID 会重建，必须重新登录。</view>
+          <button class="btn btn-danger btn-block mt20" loading="{{submitting}}" disabled="{{submitting}}" bindtap="resetDemo">重置演示数据</button>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 门店编辑 -->
+  <view wx:if="{{storeModal.show}}" class="modal-mask" bindtap="closeStoreModal">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">{{storeModal.mode === 'edit' ? '编辑门店' : '新增门店'}}</view>
+      <view class="modal-close-x" bindtap="closeStoreModal">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <scroll-view scroll-y class="modal-body">
+        <view class="field">
+          <text class="field-label">名称<text class="required">*</text></text>
+          <input class="field-input" value="{{storeModal.name}}" placeholder="如：麓南店" placeholder-class="input-placeholder" data-field="name" bindinput="onStoreInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">地址</text>
+          <input class="field-input" value="{{storeModal.address}}" placeholder="门店详细地址" placeholder-class="input-placeholder" data-field="address" bindinput="onStoreInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">电话</text>
+          <input class="field-input" value="{{storeModal.phone}}" placeholder="门店联系电话" placeholder-class="input-placeholder" data-field="phone" bindinput="onStoreInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">营业时间</text>
+          <input class="field-input" value="{{storeModal.hours}}" placeholder="如：08:30-18:00" placeholder-class="input-placeholder" data-field="hours" bindinput="onStoreInput" />
+        </view>
+        <view class="field field-block">
+          <text class="field-label">简介</text>
+          <textarea class="field-textarea" value="{{storeModal.intro}}" maxlength="500" placeholder="门店简介，展示在患者端门店详情" placeholder-class="input-placeholder" data-field="intro" bindinput="onStoreInput"></textarea>
+        </view>
+        <view wx:if="{{storeModal.mode === 'edit'}}" class="field">
+          <text class="field-label">启用门店</text>
+          <view class="flex1 switch-wrap">
+            <switch checked="{{storeModal.active}}" color="#0F6B5C" bindchange="onStoreActiveChange" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeStoreModal">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveStore">保存门店</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 诊疗项目编辑 -->
+  <view wx:if="{{serviceModal.show}}" class="modal-mask" bindtap="closeServiceModal">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">{{serviceModal.mode === 'edit' ? '编辑诊疗项目' : '新增诊疗项目'}}</view>
+      <view class="modal-close-x" bindtap="closeServiceModal">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <scroll-view scroll-y class="modal-body">
+        <view wx:if="{{serviceModal.mode === 'create'}}" class="field">
+          <text class="field-label">编码<text class="required">*</text></text>
+          <input class="field-input" value="{{serviceModal.code}}" placeholder="如：CLEAN01（大写字母/数字）" placeholder-class="input-placeholder" data-field="code" bindinput="onServiceInput" />
+        </view>
+        <view wx:else class="field">
+          <text class="field-label">编码</text>
+          <view class="field-value">{{serviceModal.code}}（不可修改）</view>
+        </view>
+        <view class="field">
+          <text class="field-label">名称<text class="required">*</text></text>
+          <input class="field-input" value="{{serviceModal.name}}" placeholder="如：超声波洁牙" placeholder-class="input-placeholder" data-field="name" bindinput="onServiceInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">分类</text>
+          <picker class="flex1" mode="selector" range="{{categoryOptions}}" value="{{serviceModal.categoryIndex}}" bindchange="onServiceCategoryChange">
+            <view class="picker-box">{{serviceModal.category}}<view class="chev chev-down"></view></view>
+          </picker>
+        </view>
+        <view class="field">
+          <text class="field-label">价格（元）<text class="required">*</text></text>
+          <input class="field-input" type="digit" value="{{serviceModal.price}}" placeholder="0.00" placeholder-class="input-placeholder" data-field="price" bindinput="onServiceInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">单位</text>
+          <input class="field-input" value="{{serviceModal.unit}}" placeholder="次 / 颗 / 副" placeholder-class="input-placeholder" data-field="unit" bindinput="onServiceInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">时长（分钟）</text>
+          <input class="field-input" type="number" value="{{serviceModal.duration}}" placeholder="30" placeholder-class="input-placeholder" data-field="duration" bindinput="onServiceInput" />
+        </view>
+        <view class="field">
+          <text class="field-label">高风险项目</text>
+          <view class="flex1 switch-wrap">
+            <switch checked="{{serviceModal.isHighRisk}}" color="#B54708" bindchange="onServiceHighRiskChange" />
+          </view>
+        </view>
+        <view wx:if="{{serviceModal.mode === 'edit'}}" class="field">
+          <text class="field-label">启用项目</text>
+          <view class="flex1 switch-wrap">
+            <switch checked="{{serviceModal.active}}" color="#0F6B5C" bindchange="onServiceActiveChange" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeServiceModal">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveService">保存项目</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新增牙椅 -->
+  <view wx:if="{{chairModal.show}}" class="modal-mask" bindtap="closeChairModal">
+    <view class="modal-card modal-sheet" catchtap="noop">
+      <view class="modal-title">新增牙椅</view>
+      <view class="modal-close-x" bindtap="closeChairModal">
+        <view class="ico ico-x ico-sm"></view>
+      </view>
+      <view class="field">
+        <text class="field-label">门店<text class="required">*</text></text>
+        <picker class="flex1" mode="selector" range="{{chairModal.storeOptions}}" range-key="name" value="{{chairModal.storeIndex}}" bindchange="onChairStoreChange">
+          <view class="picker-box">{{chairModal.storeLabel || '请选择门店'}}<view class="chev chev-down"></view></view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="field-label">牙椅名称<text class="required">*</text></text>
+        <input class="field-input" value="{{chairModal.name}}" placeholder="如：1 号椅位" placeholder-class="input-placeholder" bindinput="onChairNameInput" />
+      </view>
+      <view class="notice notice-teal mt16">牙椅按门店维护，前台开单与排班时可作为椅位资源使用。</view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="closeChairModal">取消</view>
+        <button class="modal-btn primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="saveChair">添加牙椅</button>
+      </view>
+    </view>
+  </view>
+</view>

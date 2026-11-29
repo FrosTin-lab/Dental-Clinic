@@ -1,0 +1,84 @@
+<view class="page patient-list-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">患者管理</view>
+        <view class="hero-sub">{{subtitle}}</view>
+      </view>
+      <view wx:if="{{canCreate}}" class="hero-action" bindtap="goCreate">
+        <view class="ico ico-user-plus ico-xs"></view>
+        <text>患者建档</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="list-filter">
+    <view class="input-box">
+      <view class="ico ico-search ico-sm"></view>
+      <input
+        class="search-input"
+        value="{{keyword}}"
+        placeholder="搜索姓名或手机号"
+        placeholder-class="input-placeholder"
+        confirm-type="search"
+        bindinput="onKeywordInput"
+        bindconfirm="onSearch"
+      />
+      <view wx:if="{{keyword}}" class="search-clear" catchtap="onClearKeyword">
+        <view class="ico ico-x ico-xs"></view>
+      </view>
+      <view class="btn btn-primary btn-sm search-btn" catchtap="onSearch">搜索</view>
+    </view>
+    <view wx:if="{{isAdmin}}" class="store-filter">
+      <view
+        wx:for="{{storeFilters}}"
+        wx:key="label"
+        class="filter-item {{storeFilter === item.value ? 'active' : ''}}"
+        data-id="{{item.value}}"
+        bindtap="onStoreFilter"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view class="list-meta">
+      <text>共 {{total}} 位患者</text>
+      <text wx:if="{{isDoctor}}" class="muted">只读档案</text>
+      <text wx:elif="{{storeName}}" class="muted">{{storeName}}</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="panel loading-card">
+      <text class="muted">正在加载患者...</text>
+    </view>
+
+    <view wx:elif="{{list.length}}" class="panel">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="row-item"
+        data-id="{{item.id}}"
+        bindtap="openPatient"
+      >
+        <view class="avatar">{{item.initial}}</view>
+        <view class="row-main">
+          <view class="row-title">
+            {{item.name}}
+            <text wx:if="{{item.genderLabel}}" class="tag tag-teal">{{item.genderLabel}}</text>
+          </view>
+          <view class="row-sub">{{item.phoneText}} · {{item.storeName}}</view>
+          <view class="row-sub">{{item.lastVisitText}}</view>
+        </view>
+        <view class="row-side">
+          <view class="visit-count">就诊 <text class="num">{{item.visitCount}}</text> 次</view>
+          <view class="patient-link">查看档案</view>
+        </view>
+        <view class="chev"></view>
+      </view>
+    </view>
+
+    <empty-state wx:else text="{{emptyText}}" hint="{{emptyHint}}"></empty-state>
+
+    <view wx:if="{{loadingMore}}" class="loading-more">正在加载更多...</view>
+    <view wx:elif="{{list.length && !hasMore}}" class="loading-more">已显示全部 {{total}} 位患者</view>
+  </view>
+</view>

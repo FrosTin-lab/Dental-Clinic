@@ -1,0 +1,160 @@
+.login-page {
+  min-height: 100vh;
+  background: #f4f5f7;
+  padding-bottom: 48rpx;
+}
+
+/* 品牌区 */
+.login-brand {
+  background: #ffffff;
+  padding: 44rpx 32rpx 34rpx;
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  border-bottom: 2rpx solid #e9ebef;
+  position: relative;
+}
+.brand-mark {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 28rpx;
+  background: #0f6b5c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-text { flex: 1; min-width: 0; }
+.brand-name { font-size: 40rpx; font-weight: 700; color: #0f172a; letter-spacing: -0.5rpx; line-height: 1.2; }
+.brand-sub { font-size: 22rpx; color: #98a2b3; margin-top: 6rpx; }
+.brand-env {
+  position: absolute;
+  right: 32rpx;
+  top: 44rpx;
+  font-size: 22rpx;
+  color: #667085;
+  border: 2rpx solid #e4e7ec;
+  border-radius: 10rpx;
+  padding: 8rpx 16rpx;
+  background: #ffffff;
+}
+.brand-env:active { background: #f8f9fa; }
+
+.login-body { padding: 28rpx 32rpx 0; }
+
+/* 已登录提示 */
+.session-bar {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  background: #ffffff;
+  border: 2rpx solid #e9ebef;
+  border-radius: 20rpx;
+  padding: 22rpx 26rpx;
+  margin-bottom: 20rpx;
+}
+.session-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #edf3f1;
+  color: #0b5549;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.session-name { font-size: 28rpx; font-weight: 600; color: #0f172a; }
+.session-sub { font-size: 22rpx; color: #98a2b3; margin-top: 2rpx; }
+.session-btn {
+  background: #0f6b5c;
+  color: #ffffff;
+  font-size: 24rpx;
+  padding: 12rpx 24rpx;
+  border-radius: 10rpx;
+}
+.session-switch { font-size: 23rpx; color: #667085; padding: 12rpx 6rpx; }
+
+/* 登录卡片 */
+.login-card {
+  background: #ffffff;
+  border: 2rpx solid #e9ebef;
+  border-radius: 24rpx;
+  padding: 36rpx 32rpx 32rpx;
+}
+.login-title { font-size: 36rpx; font-weight: 600; color: #0f172a; }
+.login-desc { font-size: 23rpx; color: #98a2b3; line-height: 1.65; margin-top: 8rpx; }
+.login-input-box { margin-top: 22rpx; height: 96rpx; }
+.login-input { flex: 1; font-size: 28rpx; color: #0f172a; min-width: 0; }
+.login-btn { margin-top: 32rpx; }
+.login-tip { text-align: center; font-size: 22rpx; color: #98a2b3; margin-top: 20rpx; }
+
+/* 演示账号 */
+.demo-section { margin-top: 44rpx; }
+.demo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16rpx; }
+.demo-card {
+  background: #ffffff;
+  border: 2rpx solid #e9ebef;
+  border-radius: 20rpx;
+  padding: 24rpx 22rpx 20rpx;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16rpx;
+  position: relative;
+}
+.demo-card:active { background: #f8faf9; }
+.demo-icon {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 16rpx;
+  background: #f2f4f7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.demo-body { flex: 1; min-width: 0; }
+.demo-role { font-size: 21rpx; color: #98a2b3; line-height: 1.3; }
+.demo-name { font-size: 30rpx; font-weight: 600; color: #0f172a; margin-top: 2rpx; line-height: 1.3; }
+.demo-code {
+  width: 100%;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #0b5549;
+  background: #f2f7f5;
+  border-radius: 8rpx;
+  padding: 6rpx 12rpx;
+  font-family: "DIN Alternate", "Helvetica Neue", Arial, sans-serif;
+}
+.demo-patient .demo-icon { background: #eff8ff; }
+.demo-front .demo-icon { background: #fffaeb; }
+.demo-doctor .demo-icon { background: #edf3f1; }
+.demo-admin .demo-icon { background: #f4f3ff; }
+
+.demo-all { margin-top: 16rpx; }
+.all-role {
+  font-size: 20rpx;
+  color: #667085;
+  background: #f2f4f7;
+  border-radius: 6rpx;
+  padding: 4rpx 10rpx;
+  flex-shrink: 0;
+}
+
+/* 页脚 */
+.login-footer { text-align: center; margin-top: 48rpx; }
+.footer-url { font-size: 20rpx; color: #b4bcc8; word-break: break-all; }
+.footer-version { font-size: 20rpx; color: #c3cad3; margin-top: 6rpx; }
+
+/* 服务器设置弹层 */
+.server-mask { align-items: center; padding: 40rpx; }
+.server-modal {
+  border-radius: 24rpx;
+  max-width: 620rpx;
+  padding: 36rpx 32rpx 24rpx;
+  max-height: none;
+}
+.server-input-box { margin-top: 22rpx; height: 92rpx; }

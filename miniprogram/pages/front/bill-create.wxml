@@ -1,0 +1,253 @@
+<view class="page bill-create-page">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="flex1">
+        <view class="hero-name">收费开单</view>
+        <view class="hero-sub">选择患者与开单来源，确认应收金额后提交或直接收款</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="container">
+    <view class="section">
+      <view class="section-head">
+        <view class="section-title">1. 选择患者</view>
+        <view wx:if="{{patient}}" class="section-more" bindtap="clearPatient">更换<view class="chev"></view></view>
+      </view>
+      <view class="panel">
+        <block wx:if="{{patient}}">
+          <view class="row-item">
+            <view class="avatar">{{patient.initial}}</view>
+            <view class="row-main">
+              <view class="row-title">
+                {{patient.name}}
+                <text class="tag tag-teal">{{patient.genderLabel}}</text>
+              </view>
+              <view class="row-sub">{{patient.phoneText}} · {{patient.storeName}}</view>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="search-box">
+            <view class="input-box">
+              <view class="ico ico-search ico-sm"></view>
+              <input
+                class="search-input"
+                value="{{keyword}}"
+                placeholder="输入姓名或手机号搜索患者"
+                placeholder-class="input-placeholder"
+                confirm-type="search"
+                bindinput="onKeywordInput"
+                bindconfirm="searchPatients"
+              />
+              <view class="btn btn-primary btn-sm" bindtap="searchPatients">{{searching ? '搜索中' : '搜索'}}</view>
+            </view>
+          </view>
+          <view wx:if="{{searchResults.length}}" class="search-results">
+            <view
+              wx:for="{{searchResults}}"
+              wx:key="id"
+              class="row-item"
+              data-id="{{item.id}}"
+              bindtap="selectPatient"
+            >
+              <view class="avatar avatar-sm">{{item.initial}}</view>
+              <view class="row-main">
+                <view class="row-title">{{item.name}}</view>
+                <view class="row-sub">
+                  {{item.phoneText}}<text wx:if="{{item.storeName}}"> · {{item.storeName}}</text>
+                </view>
+              </view>
+              <view class="chev"></view>
+            </view>
+          </view>
+          <empty-state
+            wx:elif="{{searchDone}}"
+            text="没有找到患者"
+            hint="检查姓名或手机号，或先到患者管理建档"
+          ></empty-state>
+          <view wx:else class="hint-line search-tip">支持姓名 / 手机号模糊搜索，{{isAdmin ? '全连锁' : '本店'}}患者均可开单。</view>
+        </block>
+      </view>
+    </view>
+
+    <block wx:if="{{patient}}">
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">2. 开单来源</view>
+        </view>
+        <view class="panel">
+          <view class="panel-tabs">
+            <view class="tabs">
+              <view class="tab {{source === 'visit' ? 'tab-active' : ''}}" data-source="visit" bindtap="switchSource">已就诊未开单</view>
+              <view class="tab {{source === 'manual' ? 'tab-active' : ''}}" data-source="manual" bindtap="switchSource">手动加项目</view>
+            </view>
+          </view>
+
+          <block wx:if="{{source === 'visit'}}">
+            <view wx:if="{{visitsLoading}}" class="panel-empty">正在加载就诊记录...</view>
+            <block wx:elif="{{visits.length}}">
+              <view
+                wx:for="{{visits}}"
+                wx:key="id"
+                class="row-item visit-row {{selectedVisitId === item.id ? 'is-selected' : ''}}"
+                data-id="{{item.id}}"
+                bindtap="selectVisit"
+              >
+                <view class="row-main">
+                  <view class="row-title">{{item.dateText}} · {{item.doctorName}}</view>
+                  <view class="row-sub line2">{{item.diagnosis}}</view>
+                </view>
+                <view class="visit-check {{selectedVisitId === item.id ? 'is-active' : ''}}">
+                  <view wx:if="{{selectedVisitId === item.id}}" class="ico ico-check ico-xs"></view>
+                  {{selectedVisitId === item.id ? '已选' : '选择'}}
+                </view>
+              </view>
+
+              <view wx:if="{{selectedVisit}}" class="visit-summary">
+                <view class="visit-summary-head">
+                  {{selectedVisit.dateText}} · {{selectedVisit.doctorName}}
+                  <text wx:if="{{selectedVisit.diagnosis}}"> · {{selectedVisit.diagnosis}}</text>
+                </view>
+                <view wx:if="{{visitItems.length}}">
+                  <view wx:for="{{visitItems}}" wx:key="id" class="mini-item">
+                    <view class="flex1">
+                      {{item.name}}
+                      <text wx:if="{{item.toothCode}}" class="muted">（{{item.toothCode}}）</text>
+                      ×{{item.quantity}}
+                    </view>
+                    <view class="mini-amount"><text class="price">{{item.amountText}}</text></view>
+                  </view>
+                  <view class="mini-total">项目合计 <text class="price">{{visitTotalText}}</text></view>
+                </view>
+                <view wx:else class="notice notice-red">
+                  该就诊记录没有治疗项目，无法按就诊开单，请切换到「手动加项目」。
+                </view>
+              </view>
+            </block>
+            <empty-state
+              wx:else
+              text="没有待开单的就诊记录"
+              hint="该患者暂无已完成且未开单的就诊，可切换到「手动加项目」"
+            ></empty-state>
+          </block>
+
+          <block wx:else>
+            <view class="service-search">
+              <view class="input-box">
+                <view class="ico ico-search ico-sm"></view>
+                <input
+                  class="search-input"
+                  value="{{serviceKeyword}}"
+                  placeholder="搜索诊疗项目名称 / 分类"
+                  placeholder-class="input-placeholder"
+                  bindinput="onServiceKeywordInput"
+                />
+              </view>
+            </view>
+            <view wx:if="{{servicesLoading}}" class="panel-empty">正在加载诊疗项目...</view>
+            <scroll-view wx:else class="service-scroll" scroll-y>
+              <view
+                wx:for="{{filteredServices}}"
+                wx:key="id"
+                class="service-row"
+                data-id="{{item.id}}"
+                bindtap="addService"
+              >
+                <view class="flex1">
+                  <view class="service-name">
+                    {{item.name}}
+                    <text wx:if="{{item.isHighRisk}}" class="tag tag-red">高风险</text>
+                  </view>
+                  <view class="row-sub">{{item.category}} · 单价 ¥<text class="num">{{item.priceText}}</text></view>
+                </view>
+                <view class="service-add">
+                  <view class="ico ico-plus ico-xs"></view>
+                  添加
+                </view>
+              </view>
+              <view wx:if="{{!filteredServices.length}}" class="service-empty">没有匹配的诊疗项目</view>
+            </scroll-view>
+
+            <view wx:if="{{manualItems.length}}" class="manual-list">
+              <view class="manual-title">已选项目（{{manualItems.length}}）</view>
+              <view wx:for="{{manualItems}}" wx:key="key" class="manual-item">
+                <view class="manual-info">
+                  <view class="manual-name">{{item.name}}</view>
+                  <view class="manual-controls">
+                    <view class="qty-btn" data-key="{{item.key}}" data-delta="-1" catchtap="changeQuantity">−</view>
+                    <text class="qty-value num">{{item.quantity}}</text>
+                    <view class="qty-btn" data-key="{{item.key}}" data-delta="1" catchtap="changeQuantity">+</view>
+                    <input
+                      class="tooth-input"
+                      type="number"
+                      maxlength="2"
+                      value="{{item.toothCode}}"
+                      data-key="{{item.key}}"
+                      placeholder="牙位"
+                      placeholder-class="input-placeholder"
+                      bindinput="onToothInput"
+                    />
+                    <text class="t-xs muted">× ¥{{item.priceText}}</text>
+                  </view>
+                </view>
+                <view class="manual-side">
+                  <view class="price">{{item.amountText}}</view>
+                  <view class="manual-remove" data-key="{{item.key}}" catchtap="removeItem">删除</view>
+                </view>
+              </view>
+            </view>
+            <view wx:else class="hint-line manual-tip">从上方列表点击「添加」选择诊疗项目，可调整数量与牙位。</view>
+          </block>
+        </view>
+      </view>
+
+      <view class="section">
+        <view class="section-head">
+          <view class="section-title">3. 金额与优惠</view>
+        </view>
+        <view class="form">
+          <view class="field">
+            <view class="field-label">项目合计</view>
+            <view class="field-value num">¥{{totalText}}</view>
+          </view>
+          <view class="field">
+            <view class="field-label">优惠金额（元）</view>
+            <input
+              class="field-input"
+              type="digit"
+              value="{{discountYuan}}"
+              placeholder="0.00"
+              placeholder-class="input-placeholder"
+              bindinput="onDiscountInput"
+            />
+          </view>
+          <view class="field">
+            <view class="field-label strong">应收合计</view>
+            <view class="field-value"><text class="price price-lg">{{payableText}}</text></view>
+          </view>
+        </view>
+        <view wx:if="{{discountClamped}}" class="notice mt12">
+          优惠金额不能超过项目合计，已按合计金额计算。
+        </view>
+        <view class="hint-line mt12">可先「提交开单」稍后收款，或直接「开单并收款」一步完成。</view>
+      </view>
+
+      <view class="bottom-placeholder"></view>
+    </block>
+  </view>
+
+  <view wx:if="{{patient}}" class="bottom-bar">
+    <view class="bottom-sum">
+      <view class="t-xs muted">应收</view>
+      <view class="price">{{payableText}}</view>
+    </view>
+    <view class="flex1"></view>
+    <view class="btn btn-soft btn-sm bill-btn" bindtap="submitAndPay">
+      {{submitting ? '处理中...' : '开单并收款'}}
+    </view>
+    <view class="btn btn-primary btn-sm bill-btn" bindtap="submitBill">
+      {{submitting ? '提交中...' : '提交开单'}}
+    </view>
+  </view>
+</view>

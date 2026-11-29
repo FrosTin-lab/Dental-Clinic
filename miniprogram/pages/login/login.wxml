@@ -1,0 +1,101 @@
+<view class="login-page">
+  <view class="login-brand">
+    <view class="brand-mark">
+      <view class="ico ico-tooth ico-xl ico-white"></view>
+    </view>
+    <view class="brand-text">
+      <view class="brand-name">{{chainName}}</view>
+      <view class="brand-sub">口腔预约管理 · 麓南店 / 后湖店</view>
+    </view>
+    <view class="brand-env" bindtap="openServer">服务设置</view>
+  </view>
+
+  <view class="login-body">
+    <view wx:if="{{currentUser}}" class="session-bar">
+      <view class="session-avatar">{{currentInitial}}</view>
+      <view class="flex1">
+        <view class="session-name">{{currentUser.name}}</view>
+        <view class="session-sub">{{currentUser.account}} · 已登录</view>
+      </view>
+      <view class="session-btn" bindtap="continueAs">继续进入</view>
+      <view class="session-switch" bindtap="logoutCurrent">切换</view>
+    </view>
+
+    <view class="login-card">
+      <view class="login-title">账号登录</view>
+      <view class="login-desc">使用管理员分配的账号登录。系统不开放手机号注册与在线支付。</view>
+      <view class="input-box login-input-box">
+        <view class="ico ico-user ico-xs"></view>
+        <input class="login-input" value="{{account}}" placeholder="请输入账号" placeholder-class="input-placeholder" bindinput="onAccountInput" />
+      </view>
+      <view class="input-box login-input-box">
+        <view class="ico ico-lock ico-xs"></view>
+        <input class="login-input" password value="{{password}}" placeholder="请输入密码" placeholder-class="input-placeholder" bindinput="onPasswordInput" />
+      </view>
+      <button class="btn btn-primary btn-block login-btn" loading="{{loading}}" disabled="{{loading}}" bindtap="login">登录</button>
+      <view class="login-tip">演示账号密码均为 <text class="strong ink">123456</text></view>
+    </view>
+
+    <view class="demo-section">
+      <view class="section-head">
+        <view class="section-title">演示账号</view>
+        <view class="section-more" bindtap="toggleAll">{{showAll ? '收起' : '查看全部 10 个'}}<view class="chev"></view></view>
+      </view>
+      <view class="demo-grid">
+        <view
+          wx:for="{{accounts}}"
+          wx:key="account"
+          class="demo-card demo-{{item.role}}"
+          data-account="{{item.account}}"
+          bindtap="fillAccount"
+        >
+          <view class="demo-icon">
+            <view class="ico ico-{{item.icon}}"></view>
+          </view>
+          <view class="demo-body">
+            <view class="demo-role">{{item.roleLabel}}</view>
+            <view class="demo-name">{{item.name}}</view>
+          </view>
+          <view class="demo-code">{{item.account}}</view>
+        </view>
+      </view>
+      <view wx:if="{{showAll}}" class="list demo-all mt16">
+        <view
+          wx:for="{{allAccounts}}"
+          wx:key="account"
+          class="list-item"
+          data-account="{{item.account}}"
+          bindtap="fillAccount"
+        >
+          <view class="all-role">{{item.roleLabel}}</view>
+          <view class="flex1">
+            <view class="list-title">{{item.name}}</view>
+            <view class="list-sub">{{item.desc}}</view>
+          </view>
+          <view class="demo-code">{{item.account}}</view>
+          <view class="chev"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="login-footer">
+      <view class="footer-url">{{baseUrl}}</view>
+      <view class="footer-version">{{version}} · 课程演示版本</view>
+    </view>
+  </view>
+
+  <view wx:if="{{showServer}}" class="modal-mask server-mask" bindtap="closeServer">
+    <view class="modal-card server-modal" catchtap="noop">
+      <view class="modal-title">服务器地址</view>
+      <view class="modal-desc">部署后填写 https://你的域名；本机开发默认 http://127.0.0.1:3000。修改后立即生效，仅保存在当前手机。</view>
+      <view class="input-box server-input-box">
+        <input class="login-input" value="{{serverInput}}" placeholder="https://api.example.com" placeholder-class="input-placeholder" bindinput="onServerInput" />
+      </view>
+      <view class="modal-actions">
+        <view class="modal-btn" bindtap="resetServer">恢复默认</view>
+        <view class="modal-btn primary" bindtap="saveServer">保存并测试</view>
+      </view>
+      <view class="modal-close" bindtap="closeServer">取消</view>
+    </view>
+  </view>
+</view>

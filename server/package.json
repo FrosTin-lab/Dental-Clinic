@@ -1,0 +1,26 @@
+{
+  "name": "dental-clinic-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "牙牙-FT 后端",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "dev": "node --no-warnings --watch src/server.js",
+    "seed": "node --no-warnings db/seed-cli.js",
+    "reset": "node --no-warnings db/seed-cli.js --reset",
+    "test": "node --no-warnings --test tests/domain.test.js",
+    "smoke": "node --no-warnings scripts/smoke.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2"
+  }
+}

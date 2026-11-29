@@ -1,0 +1,22 @@
+.date-strip { white-space: nowrap; width: 100%; padding: 2rpx 0; }
+.date-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 112rpx;
+  padding: 16rpx 10rpx 14rpx;
+  margin-right: 12rpx;
+  border-radius: 14rpx;
+  background: #ffffff;
+  border: 2rpx solid #e9ebef;
+  vertical-align: top;
+}
+.date-item:last-child { margin-right: 0; }
+.date-week { font-size: 21rpx; color: #98a2b3; line-height: 1.3; }
+.date-day { font-size: 28rpx; font-weight: 600; color: #0f172a; margin-top: 2rpx; line-height: 1.3; }
+.date-count { font-size: 19rpx; color: #0f6b5c; margin-top: 4rpx; line-height: 1.3; }
+.date-active { background: #0f6b5c; border-color: #0f6b5c; }
+.date-active .date-week { color: rgba(255, 255, 255, 0.72); }
+.date-active .date-day { color: #ffffff; }
+.date-active .date-count { color: rgba(255, 255, 255, 0.85); }
+.date-disabled { opacity: 0.42; }
